@@ -5,21 +5,51 @@
    bekommen nie eine fill-Klasse. !important ist nötig, weil tiny-svg (svgAttr) und bpmn-js fill und
    stroke als Inline-Style schreiben. Elemente mit Nutzerfarbe bekommen keine Rollen-Klasse.
    Der Export entfernt alle cd-c-* Klassen und bleibt hell. */
-.cd-c-fill-grund { fill: var(--cd-ui-grund) !important; }
-.cd-c-fill-plot { fill: var(--cd-ui-plot) !important; } /* Plot, Elementfläche, Griffe */
-.cd-c-stroke-plot { stroke: var(--cd-ui-plot) !important; } /* Label-Halo auf dem Plot */
-.cd-c-stroke-grund { stroke: var(--cd-ui-grund) !important; } /* Label-Halo auf der Umgebung */
-.cd-c-fill-flaeche-hoch { fill: var(--cd-ui-flaeche-hoch) !important; } /* Chips auf dem Canvas */
-.cd-c-stroke-text { stroke: var(--cd-ui-text) !important; }
-.cd-c-fill-text { fill: var(--cd-ui-text) !important; }
-.cd-c-fill-text-leise { fill: var(--cd-ui-text-leise) !important; }
-.cd-c-stroke-kontur { stroke: var(--cd-ui-kontur) !important; }
-.cd-c-stroke-linie { stroke: var(--cd-ui-linie) !important; }
-.cd-c-fill-linie { fill: var(--cd-ui-linie) !important; } /* dekorative Marken. Das Punktraster ist Hintergrund des Containers und nie im Export */
-.cd-c-stroke-interaktion { stroke: var(--cd-ui-interaktion) !important; }
-.cd-c-stroke-danger { stroke: var(--cd-ui-danger) !important; }
-.cd-c-fill-danger { fill: var(--cd-ui-danger) !important; }
-.cd-c-stroke-info { stroke: var(--cd-ui-info) !important; }
+.cd-c-fill-grund {
+  fill: var(--cd-ui-grund) !important;
+}
+.cd-c-fill-plot {
+  fill: var(--cd-ui-plot) !important;
+} /* Plot, Elementfläche, Griffe */
+.cd-c-stroke-plot {
+  stroke: var(--cd-ui-plot) !important;
+} /* Label-Halo auf dem Plot */
+.cd-c-stroke-grund {
+  stroke: var(--cd-ui-grund) !important;
+} /* Label-Halo auf der Umgebung */
+.cd-c-fill-flaeche-hoch {
+  fill: var(--cd-ui-flaeche-hoch) !important;
+} /* Chips auf dem Canvas */
+.cd-c-stroke-text {
+  stroke: var(--cd-ui-text) !important;
+}
+.cd-c-fill-text {
+  fill: var(--cd-ui-text) !important;
+}
+.cd-c-fill-text-leise {
+  fill: var(--cd-ui-text-leise) !important;
+}
+.cd-c-stroke-kontur {
+  stroke: var(--cd-ui-kontur) !important;
+}
+.cd-c-stroke-linie {
+  stroke: var(--cd-ui-linie) !important;
+}
+.cd-c-fill-linie {
+  fill: var(--cd-ui-linie) !important;
+} /* dekorative Marken. Das Punktraster ist Hintergrund des Containers und nie im Export */
+.cd-c-stroke-interaktion {
+  stroke: var(--cd-ui-interaktion) !important;
+}
+.cd-c-stroke-danger {
+  stroke: var(--cd-ui-danger) !important;
+}
+.cd-c-fill-danger {
+  fill: var(--cd-ui-danger) !important;
+}
+.cd-c-stroke-info {
+  stroke: var(--cd-ui-info) !important;
+}
 
 /* Regeln für einen Modus. Sie gelten wie die Rollen im Modus des nächsten Trägers von
    data-cd-theme, nie durch einen Träger mit anderem Modus hindurch: Ein heller Modeler in einer
@@ -34,29 +64,36 @@
    Hex-Farbe, die auf dem dunklen Plot unter 4,5:1 fällt, nie unter Farben, die über Rollen gezeichnet sind.
    Die Schalter heißen --cdc-*, nicht --cd-*: --cd-* sind die Tokens, die ein Modeler in einer
    Schicht lädt, damit die Variablen seines Hosts gewinnen. Diese Datei steht ohne Schicht. */
-:root, [data-cd-theme] {
+:root,
+[data-cd-theme] {
   --cdc-unterleger: none;
   --cdc-unterleger-hoch: none;
   --cdc-unterleger-schrift: none;
 }
-[data-cd-kontrast="hoch"] {
+[data-cd-kontrast='hoch'] {
   --cdc-unterleger-hoch: var(--cd-ui-kontur);
 }
 @media screen {
-  [data-cd-theme="dark"] {
+  [data-cd-theme='dark'] {
     --cdc-unterleger: var(--cd-ui-kontur);
     --cdc-unterleger-schrift: var(--cd-ui-text);
   }
 }
 @media screen and (prefers-color-scheme: dark) {
-  [data-cd-theme="system"] {
+  [data-cd-theme='system'] {
     --cdc-unterleger: var(--cd-ui-kontur);
     --cdc-unterleger-schrift: var(--cd-ui-text);
   }
 }
-.cd-c-unterleger { stroke: var(--cdc-unterleger) !important; }
-.cd-c-unterleger-hoch { stroke: var(--cdc-unterleger-hoch) !important; }
-.cd-c-unterleger-schrift { stroke: var(--cdc-unterleger-schrift) !important; }
+.cd-c-unterleger {
+  stroke: var(--cdc-unterleger) !important;
+}
+.cd-c-unterleger-hoch {
+  stroke: var(--cdc-unterleger-hoch) !important;
+}
+.cd-c-unterleger-schrift {
+  stroke: var(--cdc-unterleger-schrift) !important;
+}
 
 /* Nur dunkel: Bereiche mit Deckkraft verlieren die Füllung und zeigen den Rand in der Statusrolle.
    Hell zeichnet jeder Bereich seine eigene Tönung und seinen eigenen Rand, dafür gibt es keinen
@@ -64,18 +101,34 @@
    Firefox 146). */
 @media screen {
   @scope ([data-cd-theme="dark"]) to ([data-cd-theme]) {
-    .cd-c-bereich { fill: none !important; }
-    .cd-c-bereich-success { stroke: var(--cd-ui-success) !important; }
-    .cd-c-bereich-warning { stroke: var(--cd-ui-warning) !important; }
-    .cd-c-bereich-info { stroke: var(--cd-ui-info) !important; }
+    .cd-c-bereich {
+      fill: none !important;
+    }
+    .cd-c-bereich-success {
+      stroke: var(--cd-ui-success) !important;
+    }
+    .cd-c-bereich-warning {
+      stroke: var(--cd-ui-warning) !important;
+    }
+    .cd-c-bereich-info {
+      stroke: var(--cd-ui-info) !important;
+    }
   }
 }
 @media screen and (prefers-color-scheme: dark) {
   @scope ([data-cd-theme="system"]) to ([data-cd-theme]) {
-    .cd-c-bereich { fill: none !important; }
-    .cd-c-bereich-success { stroke: var(--cd-ui-success) !important; }
-    .cd-c-bereich-warning { stroke: var(--cd-ui-warning) !important; }
-    .cd-c-bereich-info { stroke: var(--cd-ui-info) !important; }
+    .cd-c-bereich {
+      fill: none !important;
+    }
+    .cd-c-bereich-success {
+      stroke: var(--cd-ui-success) !important;
+    }
+    .cd-c-bereich-warning {
+      stroke: var(--cd-ui-warning) !important;
+    }
+    .cd-c-bereich-info {
+      stroke: var(--cd-ui-info) !important;
+    }
   }
 }
 
@@ -84,13 +137,15 @@
    diagram-js.css und bpmn-js.css laden. Die doppelten Klassen (Spezifität 0,2,0) gewinnen zusätzlich
    gegen deren Standardwerte auf .bio-theme-parent, .djs-parent und .bjs-container (0,1,0), auch wenn
    ein Bundler die Reihenfolge ändert. */
-:root, [data-cd-theme], .bio-theme-parent.bio-theme-parent {
+:root,
+[data-cd-theme],
+.bio-theme-parent.bio-theme-parent {
   --bio-surface: var(--cd-ui-flaeche-hoch);
   --bio-surface-overlay: var(--cd-ui-flaeche-hoch);
   --bio-surface-subtle: var(--cd-ui-flaeche-hoch);
   --bio-surface-medium: var(--cd-ui-hover);
-  --bio-surface-inverted: var(--cd-ui-flaeche-hoch);  /* ein schwarzer Tooltip verschwände dunkel */
-  --bio-surface-inverted-subtle: var(--cd-ui-hover);  /* Standard ist ein bläuliches Grau */
+  --bio-surface-inverted: var(--cd-ui-flaeche-hoch); /* ein schwarzer Tooltip verschwände dunkel */
+  --bio-surface-inverted-subtle: var(--cd-ui-hover); /* Standard ist ein bläuliches Grau */
   --bio-text: var(--cd-ui-text);
   --bio-text-subtle: var(--cd-ui-text-leise);
   --bio-text-subtlest: var(--cd-ui-text-leise);
@@ -117,18 +172,18 @@
 /* diagram-js: Lasso ohne Füllung, Griffe mit Fläche plot und Rand interaktion, nie Akzent als Fläche. */
 .djs-parent.djs-parent {
   --canvas-fill-color: var(--cd-ui-grund);
-  --lasso-fill-color: transparent;                           /* Standard: Akzent 15 % (Blau-Tönung) */
+  --lasso-fill-color: transparent; /* Standard: Akzent 15 % (Blau-Tönung) */
   --search-preselected-background-color: var(--cd-ui-hover); /* Standard: Akzent 15 % */
-  --snap-line-stroke-color: var(--cd-ui-kontur);             /* Standard: Akzent 30 % */
-  --resizer-fill-color: var(--cd-ui-plot);                   /* Standard: Akzent als Fläche */
+  --snap-line-stroke-color: var(--cd-ui-kontur); /* Standard: Akzent 30 % */
+  --resizer-fill-color: var(--cd-ui-plot); /* Standard: Akzent als Fläche */
   --resizer-stroke-color: var(--cd-ui-interaktion);
-  --bendpoint-fill-color: var(--cd-ui-plot);                 /* Standard: Akzent als Fläche */
+  --bendpoint-fill-color: var(--cd-ui-plot); /* Standard: Akzent als Fläche */
   --bendpoint-stroke-color: var(--cd-ui-interaktion);
   --shape-connect-allowed-fill-color: var(--cd-ui-hover);
   --shape-drop-allowed-fill-color: var(--cd-ui-hover);
   --popup-border-color: var(--cd-ui-linie);
   --popup-scrollbar-thumb-color: var(--cd-ui-linie);
-  --popup-font-family: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --popup-font-family: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
   --search-font-family: var(--popup-font-family);
   --hover-tooltip-font-family: var(--popup-font-family);
 }
@@ -150,9 +205,9 @@
 /* bpmn-js: Akzent nur als Kante, Breadcrumbs sind Links, der Drilldown ist ein Button (Blau mit Weiß). */
 .bjs-container.bjs-container {
   --accent-color: var(--cd-ui-interaktion);
-  --breadcrumbs-item-color: var(--cd-ui-link);               /* Standard: Akzent als Text, dunkel 4,27:1 */
+  --breadcrumbs-item-color: var(--cd-ui-link); /* Standard: Akzent als Text, dunkel 4,27:1 */
   --breadcrumbs-background-color: var(--cd-ui-flaeche-hoch);
   --breadcrumbs-border-color: var(--cd-ui-linie);
-  --drilldown-background-color: var(--cd-blau);              /* Standard: Akzent als Fläche */
+  --drilldown-background-color: var(--cd-blau); /* Standard: Akzent als Fläche */
   --drilldown-fill-color: var(--cd-weiss);
 }

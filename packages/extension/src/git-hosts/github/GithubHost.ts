@@ -3,7 +3,8 @@ import { FileHeaderLocator } from '../FileHeaderLocator'
 import type { DiffSource } from '../DiffSource'
 import type { HttpClient } from '../../platform/messaging/HttpClient'
 import { BlobPage } from '../BlobPage'
-import type { GitHost, PageView } from '../GitHost'
+import type { GitHost, PageUrl, PageView } from '../GitHost'
+import { BLOB_SCRIPT_GROUPS } from '../../notations/NotationDescriptor'
 import { GithubApiAuth } from './GithubApiAuth'
 import { GithubCommitPage } from './GithubCommitPage'
 import { GithubDeviceFlow } from './GithubDeviceFlow'
@@ -54,7 +55,10 @@ export class GithubHost implements GitHost {
       fileHeaders,
     )
     this.views = [
-      { script: 'github-blob', rendersOn: (url) => this.blobPage.showsDiagram(url) },
+      ...BLOB_SCRIPT_GROUPS.map((group) => ({
+        script: `github-blob-${group}`,
+        rendersOn: (url: PageUrl) => this.blobPage.rendersWith(url, group),
+      })),
       { script: 'github-pr', rendersOn: (url) => this.routes.pullRequest(url) !== null },
       { script: 'github-commit', rendersOn: (url) => this.routes.commit(url) !== null },
     ]

@@ -1,7 +1,6 @@
 import type { BlobPage } from '../../git-hosts/BlobPage'
 import { CODE_HIDDEN_HOST, HOST_TAG } from '../../platform/injectedElements'
 import type { Notation, NotationLookup } from '../../notations/Notation'
-import { allNotations } from '../../notations/allNotations'
 import { ModelPanel } from './ModelPanel'
 import { PlacementNoticeSlot } from './PlacementNoticeSlot'
 import type { HostPage, ShadowPanel } from '../../platform/page/HostPage'
@@ -28,7 +27,7 @@ export class BlobViewerController {
     private readonly page: HostPage,
     private readonly blobPage: BlobPage,
     private readonly reportContext: ReportContext,
-    private readonly notations: NotationLookup = allNotations,
+    private readonly notations: NotationLookup,
     private readonly diagramViews: DiagramViewsLocalStorage = new DiagramViewsLocalStorage(),
     private readonly codeVisibility: CodeVisibility = new CodeVisibility(),
   ) {
@@ -94,7 +93,8 @@ export class BlobViewerController {
     }
 
     const anchor = this.blobPage.findInsertAnchor(document)
-    if (!anchor) {
+    const panelOfAnotherViewer = !this.panel && !!document.querySelector(HOST_TAG)
+    if (!anchor || panelOfAnotherViewer) {
       return 'code-not-rendered-yet'
     }
 
@@ -180,9 +180,7 @@ export class BlobViewerController {
   }
 
   private isOutOfSync(): boolean {
-    return this.blobPage.showsDiagram(this.page.location)
-      ? !this.isCurrent()
-      : this.mountedPath !== null
+    return this.currentNotation() !== null ? !this.isCurrent() : this.mountedPath !== null
   }
 
   private teardown(): void {
