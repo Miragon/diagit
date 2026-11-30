@@ -11,7 +11,7 @@ describe('GitLab blob page', () => {
   it('recognises blob pages by the blob segment and diagrams by their notation', () => {
     expect(blobPage.isBlob(loc('/g/p/-/blob/main/order.bpmn'))).toBe(true)
     expect(blobPage.isBlob(loc('/g/p/-/blob/main/readme.md'))).toBe(true)
-    expect(blobPage.showsDiagram(loc('/g/p/-/blob/main/readme.md'))).toBe(false)
+    expect(blobPage.rendersWith(loc('/g/p/-/blob/main/readme.md'), 'bpmn')).toBe(false)
     expect(blobPage.isBlob(loc('/g/p/-/tree/main'))).toBe(false)
   })
 
@@ -25,11 +25,27 @@ describe('GitLab blob page', () => {
 describe('GitHub blob page', () => {
   it('recognises blob pages and derives the raw URL', () => {
     const location = loc('/org/repo/blob/main/dir/flow.bpmn', 'https://github.com')
-    expect(githubHost.blobPage.showsDiagram(location)).toBe(true)
+    expect(githubHost.blobPage.rendersWith(location, 'bpmn')).toBe(true)
     expect(githubHost.blobPage.rawUrl(location)).toBe(
       'https://github.com/org/repo/raw/main/dir/flow.bpmn',
     )
     expect(githubHost.blobPage.filePath(location)).toBe('dir/flow.bpmn')
+  })
+})
+
+describe('blob page script groups', () => {
+  const rendersWith = (path: string, group: 'bpmn' | 'dmn' | 'miragon') =>
+    githubHost.blobPage.rendersWith(loc(path, 'https://github.com'), group)
+
+  it('assigns a diagram file to the group of its notation only', () => {
+    expect(rendersWith('/o/r/blob/main/a.bpmn', 'bpmn')).toBe(true)
+    expect(rendersWith('/o/r/blob/main/a.bpmn', 'dmn')).toBe(false)
+    expect(rendersWith('/o/r/blob/main/A.DMN', 'dmn')).toBe(true)
+    expect(rendersWith('/o/r/blob/main/a.vc.json', 'miragon')).toBe(true)
+  })
+
+  it('assigns nothing outside a blob page', () => {
+    expect(rendersWith('/o/r/tree/main/a.bpmn', 'bpmn')).toBe(false)
   })
 })
 

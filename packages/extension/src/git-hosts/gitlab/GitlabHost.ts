@@ -5,6 +5,7 @@ import type { DiffSource } from '../DiffSource'
 import type { HttpClient } from '../../platform/messaging/HttpClient'
 import { BlobPage } from '../BlobPage'
 import type { GitHost, PageUrl, PageView } from '../GitHost'
+import { BLOB_SCRIPT_GROUPS } from '../../notations/NotationDescriptor'
 import { GitlabCommitPage } from './GitlabCommitPage'
 import { GitlabDiffScanner } from './GitlabDiffScanner'
 import { GitlabMergeRequestPage } from './GitlabMergeRequestPage'
@@ -41,7 +42,10 @@ export class GitlabHost implements GitHost {
       new CachedDiffSource(new GitlabCommitPage(this.routes, api, scanner), fileHeaders),
     ])
     this.views = [
-      { script: 'gitlab-blob', rendersOn: (url) => this.blobPage.showsDiagram(url) },
+      ...BLOB_SCRIPT_GROUPS.map((group) => ({
+        script: `gitlab-blob-${group}`,
+        rendersOn: (url: PageUrl) => this.blobPage.rendersWith(url, group),
+      })),
       { script: 'gitlab-diff', rendersOn: (url) => this.diff.pageKey(url) !== null },
     ]
   }

@@ -5,8 +5,17 @@ const scriptsAt = (url: string) => hostRegistry.viewScriptsFor(new URL(url))
 
 describe('HostRegistry.viewScriptsFor', () => {
   it('loads the GitHub blob viewer for diagram files only', () => {
-    expect(scriptsAt('https://github.com/o/r/blob/main/flows/order.bpmn')).toEqual(['github-blob'])
-    expect(scriptsAt('https://github.com/o/r/blob/main/rules.DMN')).toEqual(['github-blob'])
+    expect(scriptsAt('https://github.com/o/r/blob/main/flows/order.bpmn')).toEqual([
+      'github-blob-bpmn',
+    ])
+    expect(scriptsAt('https://github.com/o/r/blob/main/rules.DMN')).toEqual(['github-blob-dmn'])
+    expect(scriptsAt('https://github.com/o/r/blob/main/board.excalidraw')).toEqual([
+      'github-blob-excalidraw',
+    ])
+    expect(scriptsAt('https://github.com/o/r/blob/main/map.owm')).toEqual(['github-blob-miragon'])
+    expect(scriptsAt('https://github.com/o/r/blob/main/chain.vc.json')).toEqual([
+      'github-blob-miragon',
+    ])
     expect(scriptsAt('https://github.com/o/r/blob/main/README.md')).toEqual([])
   })
 
@@ -31,11 +40,11 @@ describe('HostRegistry.viewScriptsFor', () => {
   })
 
   it('renders github.com files below a directory named "-"', () => {
-    expect(scriptsAt('https://github.com/o/r/blob/main/-/order.bpmn')).toEqual(['github-blob'])
+    expect(scriptsAt('https://github.com/o/r/blob/main/-/order.bpmn')).toEqual(['github-blob-bpmn'])
   })
 
   it('loads the GitLab scripts on gitlab.com', () => {
-    expect(scriptsAt('https://gitlab.com/g/p/-/blob/main/order.bpmn')).toEqual(['gitlab-blob'])
+    expect(scriptsAt('https://gitlab.com/g/p/-/blob/main/order.bpmn')).toEqual(['gitlab-blob-bpmn'])
     expect(scriptsAt('https://gitlab.com/g/sub/p/-/merge_requests/42/diffs')).toEqual([
       'gitlab-diff',
     ])
@@ -48,17 +57,21 @@ describe('HostRegistry.viewScriptsFor', () => {
 
   it('never mixes the flavours on the public hosts', () => {
     expect(scriptsAt('https://gitlab.com/g/p/-/blob/main/pull/1/order.bpmn')).toEqual([
-      'gitlab-blob',
+      'gitlab-blob-bpmn',
     ])
     expect(scriptsAt('https://github.com/o/r/pull/1/-/merge_requests/2')).toEqual(['github-pr'])
   })
 
   it('tells the flavour of a self-hosted instance from its route shape', () => {
-    expect(scriptsAt('https://git.example.com/g/p/-/blob/main/order.bpmn')).toEqual(['gitlab-blob'])
+    expect(scriptsAt('https://git.example.com/g/p/-/blob/main/order.bpmn')).toEqual([
+      'gitlab-blob-bpmn',
+    ])
     expect(scriptsAt('https://git.example.com/g/p/-/merge_requests/3')).toEqual(['gitlab-diff'])
     expect(scriptsAt('https://git.example.com/g/p/-/commit/c0ffee0')).toEqual(['gitlab-diff'])
     expect(scriptsAt('https://git.example.com/g/p/-/tree/main')).toEqual([])
-    expect(scriptsAt('https://ghe.example.com/o/r/blob/main/order.bpmn')).toEqual(['github-blob'])
+    expect(scriptsAt('https://ghe.example.com/o/r/blob/main/order.bpmn')).toEqual([
+      'github-blob-bpmn',
+    ])
     expect(scriptsAt('https://ghe.example.com/o/r/pull/3/files')).toEqual(['github-pr'])
     expect(scriptsAt('https://ghe.example.com/o/r/commit/c0ffee0')).toEqual(['github-commit'])
     expect(scriptsAt('http://localhost:4599/octo/flows')).toEqual([])
@@ -104,9 +117,15 @@ describe('HostRegistry.isSupportedUrl', () => {
 describe('HostRegistry contributions', () => {
   it('lists every view script once, matching the content-script entrypoints', () => {
     expect(hostRegistry.allViewScripts()).toEqual([
-      'gitlab-blob',
+      'gitlab-blob-bpmn',
+      'gitlab-blob-dmn',
+      'gitlab-blob-excalidraw',
+      'gitlab-blob-miragon',
       'gitlab-diff',
-      'github-blob',
+      'github-blob-bpmn',
+      'github-blob-dmn',
+      'github-blob-excalidraw',
+      'github-blob-miragon',
       'github-pr',
       'github-commit',
     ])

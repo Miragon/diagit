@@ -10,6 +10,7 @@ import { BlobViewerController } from '../../src/views/blob-viewer/BlobViewerCont
 import { HostPage } from '../../src/platform/page/HostPage'
 import { FakeContentScriptContext } from '../fakes/FakeContentScriptContext'
 import { FakeHttpClient } from '../fakes/FakeHttpClient'
+import { FakeNotation } from '../fakes/FakeNotation'
 import { FakeNotationLookup } from '../fakes/FakeNotationLookup'
 import { FAKE_REPORT_CONTEXT } from '../fakes/fakeReportContext'
 import { codeStartSettingIn, codeVisibilityIn } from '../fakes/codeVisibilityIn'
@@ -90,6 +91,66 @@ describe('BlobViewerController', () => {
 
     expect(document.querySelector(HOST_TAG)).toBeNull()
     expect(getComputedStyle(file).marginTop).toBe('44px')
+  })
+
+  it('waits for the panel of another viewer to leave before it mounts its own', async () => {
+    document.body.innerHTML = '<section id="file"><div class="code"></div></section>'
+    const file = document.getElementById('file')!
+    const otherViewersPanel = document.createElement(HOST_TAG)
+    file.before(otherViewersPanel)
+
+    new BlobViewerController(
+      pageAt('/o/r/blob/main/order.bpmn'),
+      blobPage,
+      FAKE_REPORT_CONTEXT,
+      new FakeNotationLookup(),
+      undefined,
+      codeVisibilityIn(),
+    ).start()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(document.querySelectorAll(HOST_TAG)).toHaveLength(1)
+    expect(otherViewersPanel.isConnected).toBe(true)
+    expect(otherViewersPanel.shadowRoot).toBeNull()
+
+    otherViewersPanel.remove()
+
+    await vi.waitFor(() => expect(file.previousElementSibling?.localName).toBe(HOST_TAG), {
+      timeout: 2000,
+    })
+  })
+
+  it('removes its panel when navigating to a file of a notation it cannot render', async () => {
+    document.body.innerHTML = '<section id="file"><div class="code"></div></section>'
+    const file = document.getElementById('file')!
+    const pathname = { value: '/o/r/blob/main/order.bpmn' }
+    const win = {
+      location: {
+        get pathname() {
+          return pathname.value
+        },
+        origin: 'https://github.com',
+        search: '',
+        hostname: 'github.com',
+        hash: '',
+      },
+      document,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    } as unknown as Window
+    new BlobViewerController(
+      new HostPage(context.ctx, win),
+      blobPage,
+      FAKE_REPORT_CONTEXT,
+      new FakeNotationLookup([new FakeNotation()]),
+      undefined,
+      codeVisibilityIn(),
+    ).start()
+    await vi.waitFor(() => expect(file.previousElementSibling?.localName).toBe(HOST_TAG))
+
+    pathname.value = '/o/r/blob/main/rules.dmn'
+    document.body.append(document.createElement('div'))
+
+    await vi.waitFor(() => expect(document.querySelector(HOST_TAG)).toBeNull())
   })
 
   it('themes the panel with the Miragon tokens', async () => {

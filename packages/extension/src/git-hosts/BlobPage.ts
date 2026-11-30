@@ -1,5 +1,6 @@
 import type { HttpClient } from '../platform/messaging/HttpClient'
 import { notationDetector, type NotationDetector } from '../notations/NotationDetector'
+import type { BlobScriptGroup } from '../notations/NotationDescriptor'
 
 export interface BlobPageConfig {
   blobSegment: string
@@ -27,8 +28,8 @@ export class BlobPage {
     return location.pathname.includes(this.config.blobSegment)
   }
 
-  showsDiagram(location: Pick<Location, 'pathname'>): boolean {
-    return this.isBlob(location) && this.notations.detect(location.pathname) !== null
+  rendersWith(location: Pick<Location, 'pathname'>, group: BlobScriptGroup): boolean {
+    return this.isBlob(location) && this.notations.detect(location.pathname)?.scriptGroup === group
   }
 
   /** Whether a URL hash links to a line of the file, which then keeps its code shown. */
