@@ -16,6 +16,7 @@ import { DiffPanel } from './DiffPanel'
 import { Notice } from '../../platform/ui/Notice'
 import type { CodeToggle } from '../../platform/ui/CodeToggle'
 import { CodeVisibility } from '../../platform/ui/CodeVisibility'
+import { fitIntoHostCorners } from '../../platform/utils/hostCorner'
 import type { HostPage, PanelHandle, ShadowPanel } from '../../platform/page/HostPage'
 import { DiagramViewsLocalStorage } from '../../platform/settings/DiagramViewsLocalStorage'
 import type { ReportContext } from '../../platform/DiagitRepository'
@@ -151,6 +152,7 @@ export class DiffController {
       append: block.append,
       css: [differ.css, diffCss].join('\n'),
       render: (container, shadowHost) => {
+        fitIntoHostCorners(shadowHost, block.fileRoot)
         codeToggle = this.codeToggleFor(block, pageKey, shadowHost)
         return new DiffPanel({
           differ,
