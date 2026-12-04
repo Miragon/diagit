@@ -47,7 +47,7 @@ export class CodeFold {
   private keptShown = false
   private hidingAllowed = true
   private hasCode = true
-  private hiddenCommentCount = 0
+  private reviewCommentCount = 0
   private panelShowsCode = false
   private notifiedCodeShown: boolean | null = null
   private controlledElements: Element[] = []
@@ -69,7 +69,9 @@ export class CodeFold {
   describe({ title, details, hasCode = true }: CodeDescription): void {
     this.label.replaceChildren(
       h('b', { text: title }),
-      ...details.map((detail) => h('span', { class: 'diagit-code-fold-muted', text: detail })),
+      ...details
+        .filter((detail) => detail !== '')
+        .map((detail) => h('span', { class: 'diagit-code-fold-muted', text: detail })),
     )
     this.hasCode = hasCode
     this.apply()
@@ -120,10 +122,10 @@ export class CodeFold {
 
   /** Counts the review comments on the file; a file with comments keeps its code shown. */
   countReviewComments(count: number): void {
-    if (count === this.hiddenCommentCount) {
+    if (count === this.reviewCommentCount) {
       return
     }
-    this.hiddenCommentCount = count
+    this.reviewCommentCount = count
     if (count > 0) {
       this.keepCodeShown()
     } else {
@@ -159,7 +161,6 @@ export class CodeFold {
   }
 
   private apply(): void {
-    this.element.hidden = !this.hidingAllowed
     this.showFoldState()
     this.showHiddenCommentCount()
     this.options.hideCode(this.hidesHostCode)
@@ -169,25 +170,27 @@ export class CodeFold {
     }
   }
 
+  /** The row stays in place without its control while there is nothing it may fold. */
   private showFoldState(): void {
-    this.button.disabled = !this.hasCode
+    const canFold = this.hasCode && this.hidingAllowed
+    this.button.disabled = !canFold
     this.chevron.replaceChildren(lucideIcon(this.shown ? ChevronDown : ChevronRight))
-    this.chevron.hidden = !this.hasCode
-    this.action.textContent = !this.hasCode ? '' : this.shown ? 'Hide code' : 'Show code'
-    if (this.hasCode) {
+    this.chevron.hidden = !canFold
+    this.action.textContent = !canFold ? '' : this.shown ? 'Hide code' : 'Show code'
+    if (canFold) {
       this.button.setAttribute('aria-expanded', String(this.shown))
     } else {
       this.button.removeAttribute('aria-expanded')
     }
   }
 
-  /** The host's code hides only while hiding is allowed, so it never hides without the row. */
+  /** The host's code hides only while hiding is allowed, so it never hides without the control. */
   private get hidesHostCode(): boolean {
     return this.hidingAllowed && (!this.shown || this.panelShowsCode)
   }
 
   private showHiddenCommentCount(): void {
-    const hiddenCount = this.hidesHostCode ? this.hiddenCommentCount : 0
+    const hiddenCount = this.hidesHostCode ? this.reviewCommentCount : 0
     this.comments.hidden = hiddenCount === 0
     this.comments.replaceChildren(
       lucideIcon(MessageCircle),

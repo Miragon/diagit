@@ -47,7 +47,7 @@ describe('CodeFold', () => {
     expect(toggled).toHaveBeenLastCalledWith(false)
   })
 
-  it('keeps the code shown and the row away while hiding is not allowed', () => {
+  it('keeps the code shown and the row in place, without its control, while hiding is not allowed', () => {
     const hideCode = vi.fn()
     const fold = new CodeFold({ shown: false, hideCode })
     expect(hideCode).toHaveBeenLastCalledWith(true)
@@ -56,12 +56,14 @@ describe('CodeFold', () => {
 
     expect(hideCode).toHaveBeenLastCalledWith(false)
     expect(fold.codeShown).toBe(true)
-    expect(fold.element.hidden).toBe(true)
+    expect(fold.element.hidden).toBe(false)
+    expect(foldButton(fold).disabled).toBe(true)
+    expect(foldButton(fold).textContent).toBe('Whole file')
 
     fold.allowHiding(true)
 
     expect(hideCode).toHaveBeenLastCalledWith(true)
-    expect(fold.element.hidden).toBe(false)
+    expect(foldButton(fold).disabled).toBe(false)
   })
 
   it('keeps the host code while hiding is not allowed, also when the panel shows code', () => {
@@ -96,6 +98,14 @@ describe('CodeFold', () => {
     fold.describe({ title: 'Charge card', details: ['Service task', '2 changed lines'] })
 
     expect(description(fold)).toBe('Charge card | Service task | 2 changed lines')
+  })
+
+  it('leaves out details it does not know, e.g. the type of an element without details', () => {
+    const fold = new CodeFold({ shown: true, hideCode: () => {} })
+
+    fold.describe({ title: 'Task_9', details: ['', 'Only the layout changed'], hasCode: false })
+
+    expect(description(fold)).toBe('Task_9 | Only the layout changed')
   })
 
   it('has nothing to unfold for a change without code of its own', () => {

@@ -40,8 +40,7 @@ export class ModelPanel implements PanelHandle, Zoomable {
   constructor(private readonly options: ModelPanelOptions) {
     this.wrap = h('div', { class: 'diagit-wrap diagit-file-panel' }, [
       h('div', { class: 'diagit-toolbar' }, [fileLabel(options.filePath, this.label)]),
-      this.canvas,
-      this.zoomControls.element,
+      h('div', { class: 'diagit-canvas-area' }, [this.canvas, this.zoomControls.element]),
       ...(options.codeFold ? [options.codeFold.element] : []),
     ])
     this.zoomControls.allowExpanding(this.wrap)

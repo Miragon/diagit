@@ -232,15 +232,16 @@ export class DiffPanel implements PanelHandle, Zoomable {
     }
     const listsChanges =
       this.modelView === 'diff' && (this.comparison !== null || !this.finishedViews.has('diff'))
-    const id = listsChanges && this.comparison ? this.changeControls.selectedId : null
-    if (id === null || !this.comparison) {
+    const { comparison } = this
+    const id = listsChanges && comparison ? this.changeControls.selectedId : null
+    if (id === null || !comparison) {
       this.changeCode.hide()
       codeFold.describe(listsChanges ? ALL_CHANGES : WHOLE_FILE)
       codeFold.showCodeInPanel(false)
       return
     }
     const shown = this.changeCode.showChange(
-      { id, category: this.categoryOf(id), detail: this.comparison.detail(id) },
+      { id, category: this.categoryOf(id), detail: comparison.detail(id) },
       codeFold.codeShown,
     )
     codeFold.describe(shown.description)

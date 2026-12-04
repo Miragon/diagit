@@ -269,7 +269,7 @@ describe('BlobViewerController', () => {
       const panel = document.querySelector(HOST_TAG)!
       await vi.waitFor(() => expect(panel.shadowRoot!.querySelector('.diagit-notice')).toBeTruthy())
       expect(panel.hasAttribute(CODE_HIDDEN_ATTRIBUTE)).toBe(false)
-      expect(button.closest<HTMLElement>('.diagit-code-fold')!.hidden).toBe(true)
+      expect(button.disabled).toBe(true)
     })
 
     it('starts with the code shown on a link to a line, even when the options say alone', async () => {

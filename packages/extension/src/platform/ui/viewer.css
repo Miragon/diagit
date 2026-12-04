@@ -197,7 +197,20 @@
   flex-direction: column;
 }
 
-.diagit-wrap:is(:fullscreen, .diagit-expanded > *) > .diagit-canvas {
+/* The canvas and its zoom controls of a file page, so the controls stay on the canvas. */
+.diagit-canvas-area {
+  position: relative;
+}
+
+.diagit-wrap:is(:fullscreen, .diagit-expanded > *) > .diagit-canvas-area {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.diagit-wrap:is(:fullscreen, .diagit-expanded > *) > .diagit-canvas,
+.diagit-wrap:is(:fullscreen, .diagit-expanded > *) > .diagit-canvas-area > .diagit-canvas {
   flex: 1;
   height: auto;
   border-bottom: none;
@@ -222,7 +235,6 @@
   border-top: none;
 }
 
-.diagit-code-fold[hidden],
 .diagit-code-fold-comments[hidden],
 .diagit-code-fold-chevron[hidden] {
   display: none;
