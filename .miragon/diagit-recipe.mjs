@@ -1,5 +1,4 @@
 const HERO_VIEWPORT = { width: 1440, height: 1000 }
-const GAP_BELOW_DIAGRAM = 16
 
 export default class DiagitRecipe {
   #gallery
@@ -42,7 +41,7 @@ export default class DiagitRecipe {
       x: 0,
       y: 0,
       width: HERO_VIEWPORT.width,
-      height: Math.round(diagramBottom + GAP_BELOW_DIAGRAM),
+      height: Math.round(diagramBottom),
     }
   }
 }
