@@ -2,7 +2,7 @@ import { h } from '../../platform/utils/dom'
 import type { CodeStart, CodeStartSetting } from '../../platform/settings/CodeStartSetting'
 
 const INTRO =
-  "Diagit shows the diagram above the file's code on GitHub and GitLab. The Code button in the panel toolbar shows or hides the code at any time. This sets how each diagram starts."
+  "Diagit shows the diagram above the file's code on GitHub and GitLab. The row under each diagram shows the code or folds it away at any time. This sets how each diagram starts."
 
 const CHOICES: readonly { start: CodeStart; title: string; detail: string }[] = [
   {

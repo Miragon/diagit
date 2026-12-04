@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { HostPage } from '../../src/platform/page/HostPage'
 import { CODE_HIDDEN_ATTRIBUTE } from '../../src/platform/injectedElements'
+import type { CodeFold } from '../../src/platform/ui/CodeFold'
 import type { CodeVisibility, FileCode } from '../../src/platform/ui/CodeVisibility'
 import { FakeContentScriptContext } from '../fakes/FakeContentScriptContext'
 import { MemoryStorageArea } from '../fakes/MemoryStorageArea'
 import { codeStartSettingIn, codeVisibilityIn } from '../fakes/codeVisibilityIn'
 
 const context = new FakeContentScriptContext()
+const foldButton = (fold: CodeFold) =>
+  fold.element.querySelector<HTMLButtonElement>('.diagit-code-fold-toggle')!
 
 afterEach(() => {
   context.invalidate()
@@ -44,7 +47,7 @@ describe('CodeVisibility', () => {
     const visibility = await started(codeVisibilityIn())
     const file = fileCode()
 
-    visibility.toggleFor(file)
+    visibility.foldFor(file)
 
     expect(file.hidden).toBe(false)
   })
@@ -53,17 +56,17 @@ describe('CodeVisibility', () => {
     const { visibility } = await loadedWithStart('hidden')
     const file = fileCode()
 
-    const toggle = visibility.toggleFor(file)
+    const fold = visibility.foldFor(file)
 
     expect(file.hidden).toBe(true)
-    expect(toggle.element.getAttribute('aria-pressed')).toBe('false')
+    expect(foldButton(fold).getAttribute('aria-expanded')).toBe('false')
   })
 
   it('starts with the code shown for a file a link points into', async () => {
     const { visibility } = await loadedWithStart('hidden')
     const file = fileCode({ isLinked: true })
 
-    visibility.toggleFor(file)
+    visibility.foldFor(file)
 
     expect(file.hidden).toBe(false)
   })
@@ -71,31 +74,30 @@ describe('CodeVisibility', () => {
   it('shows the code once review comments appear, also late', async () => {
     const { visibility } = await loadedWithStart('hidden')
     const file = fileCode()
-    const toggle = visibility.toggleFor(file)
+    const fold = visibility.foldFor(file)
 
-    toggle.countReviewComments(0)
+    fold.countReviewComments(0)
     expect(file.hidden).toBe(true)
 
-    toggle.countReviewComments(2)
+    fold.countReviewComments(2)
     expect(file.hidden).toBe(false)
   })
 
-  it('counts the review comments the person hid and never hides the code itself', async () => {
+  it('points to the review comments the person folded away and never hides the code itself', async () => {
     const visibility = await started(codeVisibilityIn())
     const file = fileCode()
-    const toggle = visibility.toggleFor(file)
-    toggle.countReviewComments(2)
-    const count = () => toggle.element.querySelector<HTMLElement>('.diagit-code-count')!
+    const fold = visibility.foldFor(file)
+    fold.countReviewComments(2)
+    const comments = () => fold.element.querySelector<HTMLElement>('.diagit-code-fold-comments')!
 
-    expect(count().hidden).toBe(true)
+    expect(comments().hidden).toBe(true)
 
-    toggle.element.click()
-    toggle.countReviewComments(3)
+    foldButton(fold).click()
+    fold.countReviewComments(3)
 
     expect(file.hidden).toBe(true)
-    expect(count().hidden).toBe(false)
-    expect(count().textContent).toBe('3')
-    expect(toggle.element.getAttribute('aria-description')).toBe('3 review comments hidden')
+    expect(comments().hidden).toBe(false)
+    expect(comments().textContent).toBe('3 review comments')
   })
 
   it('adds the rule that hides the code to the page', async () => {
@@ -108,7 +110,7 @@ describe('CodeVisibility', () => {
     const area = new MemoryStorageArea()
     const visibility = await started(codeVisibilityIn(area))
     const file = fileCode()
-    document.body.append(visibility.toggleFor(file).element)
+    document.body.append(visibility.foldFor(file).element)
 
     context.invalidate()
     await codeStartSettingIn(area).write('hidden')
@@ -118,13 +120,13 @@ describe('CodeVisibility', () => {
 
   it('keeps the choice for a file when its panel mounts again', async () => {
     const visibility = await started(codeVisibilityIn())
-    visibility.toggleFor(fileCode()).element.click()
+    foldButton(visibility.foldFor(fileCode())).click()
     const remounted = fileCode()
 
-    const toggle = visibility.toggleFor(remounted)
+    const fold = visibility.foldFor(remounted)
 
     expect(remounted.hidden).toBe(true)
-    expect(toggle.element.getAttribute('aria-pressed')).toBe('false')
+    expect(foldButton(fold).getAttribute('aria-expanded')).toBe('false')
   })
 
   describe('when the start changes on the options page', () => {
@@ -132,11 +134,11 @@ describe('CodeVisibility', () => {
       const { area, visibility } = await loadedWithStart('shown')
       const untouched = fileCode({ key: 'a.bpmn' })
       const chosen = fileCode({ key: 'b.bpmn' })
-      const untouchedToggle = visibility.toggleFor(untouched)
-      const chosenToggle = visibility.toggleFor(chosen)
-      document.body.append(untouchedToggle.element, chosenToggle.element)
-      chosenToggle.element.click()
-      chosenToggle.element.click()
+      const untouchedFold = visibility.foldFor(untouched)
+      const chosenFold = visibility.foldFor(chosen)
+      document.body.append(untouchedFold.element, chosenFold.element)
+      foldButton(chosenFold).click()
+      foldButton(chosenFold).click()
 
       await codeStartSettingIn(area).write('hidden')
 
@@ -147,9 +149,9 @@ describe('CodeVisibility', () => {
     it('keeps the code of a file with review comments', async () => {
       const { area, visibility } = await loadedWithStart('shown')
       const file = fileCode()
-      const toggle = visibility.toggleFor(file)
-      document.body.append(toggle.element)
-      toggle.countReviewComments(1)
+      const fold = visibility.foldFor(file)
+      document.body.append(fold.element)
+      fold.countReviewComments(1)
 
       await codeStartSettingIn(area).write('hidden')
 
@@ -161,7 +163,7 @@ describe('CodeVisibility', () => {
 
       await codeStartSettingIn(area).write('hidden')
       const file = fileCode()
-      visibility.toggleFor(file)
+      visibility.foldFor(file)
 
       expect(file.hidden).toBe(true)
     })

@@ -40,31 +40,31 @@ describe('GitHub blob viewer (content script)', () => {
   })
 })
 
-describe('GitHub blob viewer: the Code button', () => {
-  const codeButton = () => $('diagit-viewer').shadow$('.diagit-code-toggle')
+describe('GitHub blob viewer: the code fold', () => {
+  const codeFold = () => $('diagit-viewer').shadow$('.diagit-code-fold-toggle')
 
   it('hides the code under the diagram and shows it again, keeping the file header', async () => {
     await browser.url('/octo/flows/blob/main/order.bpmn')
     await $('diagit-viewer').shadow$('.djs-element').waitForExist({ timeout: 20_000 })
-    await expect(codeButton()).toHaveAttribute('aria-pressed', 'true')
+    await expect(codeFold()).toHaveAttribute('aria-expanded', 'true')
     await expect($('[data-testid="code-lines-container"]')).toBeDisplayed()
 
-    await codeButton().click()
+    await codeFold().click()
 
-    await expect(codeButton()).toHaveAttribute('aria-pressed', 'false')
+    await expect(codeFold()).toHaveAttribute('aria-expanded', 'false')
     await expect($('[data-testid="code-lines-container"]')).not.toBeDisplayed()
     await expect($('.file-header')).toBeDisplayed()
 
-    await codeButton().click()
+    await codeFold().click()
 
     await expect($('[data-testid="code-lines-container"]')).toBeDisplayed()
   })
 
   it('hides code that the host renders late', async () => {
     await browser.url('/octo/late/blob/main/order.bpmn')
-    await codeButton().waitForExist({ timeout: 20_000 })
+    await codeFold().waitForExist({ timeout: 20_000 })
 
-    await codeButton().click()
+    await codeFold().click()
 
     await expect($('[data-testid="code-lines-container"]')).not.toBeDisplayed()
   })

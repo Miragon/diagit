@@ -23,7 +23,7 @@ Open any [supported file](./notations) in a repository, for example a `.bpmn`, `
   <figcaption>order.bpmn on a file page, drawn by Diagit</figcaption>
 </figure>
 
-Drag to move the diagram, zoom with **−** and **+**, and press **Fit** to see all of it again. The source stays below, unchanged. **Code** at the end of the toolbar hides the source and shows it again. The full screen button next to **Fit** shows the diagram on the whole screen. Press it again or Esc to leave.
+Drag to move the diagram, zoom with **−** and **+**, and press **Fit** to see all of it again. The source stays below, unchanged. The row under the diagram folds the source away with **Hide code** and brings it back with **Show code**. The full screen button next to **Fit** shows the diagram on the whole screen. Press it again or Esc to leave.
 
 ## 3. Review a change in a pull request
 

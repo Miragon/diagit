@@ -14,7 +14,7 @@ import { diffableNotations } from '../../notations/diffableNotations'
 import { UnrecognizedFileNotices } from './UnrecognizedFileNotices'
 import { DiffPanel } from './DiffPanel'
 import { Notice } from '../../platform/ui/Notice'
-import type { CodeToggle } from '../../platform/ui/CodeToggle'
+import type { CodeFold } from '../../platform/ui/CodeFold'
 import { CodeVisibility } from '../../platform/ui/CodeVisibility'
 import { clipHostFrameCorners } from '../../platform/utils/hostCorner'
 import type { HostPage, PanelHandle, ShadowPanel } from '../../platform/page/HostPage'
@@ -145,7 +145,7 @@ export class DiffController {
   }
 
   private async mount(block: DiffFileBlock, differ: DiagramDiffer, pageKey: string): Promise<void> {
-    let codeToggle: CodeToggle | undefined
+    let codeFold: CodeFold | undefined
     let unclipFrame = () => {}
     const panel = await this.page.mountPanel({
       name: DIFF_PANEL_TAG,
@@ -154,7 +154,7 @@ export class DiffController {
       css: [differ.css, diffCss].join('\n'),
       render: (container, shadowHost) => {
         unclipFrame = clipHostFrameCorners(shadowHost, block.fileRoot)
-        codeToggle = this.codeToggleFor(block, pageKey, shadowHost)
+        codeFold = this.codeFoldFor(block, pageKey, shadowHost)
         return new DiffPanel({
           differ,
           label: this.labelFor(block),
@@ -163,28 +163,28 @@ export class DiffController {
           loadOld: block.loadOld,
           loadNew: block.loadNew,
           hasNoOldVersion: block.hasNoOldVersion,
-          codeToggle,
+          codeFold,
           onRendered: () => void this.diagramViews.save(this.page.location.pathname),
         }).mount(container)
       },
     })
-    const stopMirroring = this.mirrorFile(panel, block, codeToggle)
+    const stopMirroring = this.mirrorFile(panel, block, codeFold)
     this.keepOnPage(panel, block, pageKey, () => {
       stopMirroring()
       unclipFrame()
     })
   }
 
-  private codeToggleFor(
+  private codeFoldFor(
     file: ChangedFile,
     pageKey: string,
     shadowHost: HTMLElement,
-  ): CodeToggle | undefined {
+  ): CodeFold | undefined {
     const hostCode = file.hostCode()
     if (!hostCode.length) {
       return undefined
     }
-    return this.codeVisibility.toggleFor({
+    return this.codeVisibility.foldFor({
       key: `${pageKey}\n${file.path}`,
       hostCode,
       isLinked: file.isLinkedFrom(this.page.location.hash ?? ''),
@@ -235,12 +235,12 @@ export class DiffController {
   private mirrorFile(
     panel: ShadowPanel<DiffPanel>,
     block: DiffFileBlock,
-    codeToggle: CodeToggle | undefined,
+    codeFold: CodeFold | undefined,
   ): () => void {
     let wasHidden = false
     const sync = () => {
-      if (codeToggle) {
-        codeToggle.countReviewComments(block.reviewCommentCount())
+      if (codeFold) {
+        codeFold.countReviewComments(block.reviewCommentCount())
       }
       const collapsed = block.isCollapsed()
       panel.shadowHost.toggleAttribute('data-collapsed', collapsed)

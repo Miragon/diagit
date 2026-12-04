@@ -76,7 +76,7 @@ describe('GitHub PR diff: the Code button', () => {
     await host.scrollIntoView()
     await host.shadow$('.djs-element').waitForExist({ timeout: 20_000 })
 
-    await host.shadow$('.diagit-code-toggle').click()
+    await host.shadow$('.diagit-code-fold-toggle').click()
 
     await expect($('table[data-diff-anchor]')).not.toBeDisplayed()
     await expect(host).toBeDisplayed()
@@ -106,7 +106,7 @@ describe('GitHub PR diff: the code of the selected change', () => {
     await host.waitForExist({ timeout: 20_000 })
     await host.scrollIntoView()
     await host.shadow$('.djs-element').waitForExist({ timeout: 20_000 })
-    const bar = host.shadow$('.diagit-change-code-bar')
+    const bar = host.shadow$('.diagit-code-fold-label')
     await expect(bar).toHaveText(expect.stringContaining('All changes'))
     const heightWithWholeFile = await diagramHeight()
 

@@ -374,31 +374,13 @@
 }
 
 .diagit-change-code {
-  border-top: 1px solid var(--border);
   background: var(--bg);
   font-size: 13px;
 }
 
 .diagit-change-code[hidden],
-.diagit-change-xml[hidden],
 .diagit-diff-root:is(:fullscreen, .diagit-expanded > *) .diagit-change-code {
   display: none;
-}
-
-.diagit-change-code-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  padding: 8px var(--cd-shell-rand);
-}
-
-.diagit-change-code-muted {
-  color: var(--fg-muted);
-}
-
-.diagit-change-code-muted + .diagit-change-code-muted::before {
-  content: '· ';
 }
 
 /*
