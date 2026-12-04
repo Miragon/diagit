@@ -6,7 +6,7 @@ import { PlacementNoticeSlot } from './PlacementNoticeSlot'
 import type { HostPage, ShadowPanel } from '../../platform/page/HostPage'
 import { DiagramViewsLocalStorage } from '../../platform/settings/DiagramViewsLocalStorage'
 import type { ReportContext } from '../../platform/DiagitRepository'
-import type { CodeToggle } from '../../platform/ui/CodeToggle'
+import type { CodeFold } from '../../platform/ui/CodeFold'
 import { CodeVisibility } from '../../platform/ui/CodeVisibility'
 
 const MOUNT_RETRIES = 12
@@ -118,7 +118,7 @@ export class BlobViewerController {
             filePath,
             loadXml,
             reportContext: this.reportContext,
-            codeToggle: this.codeToggleFor(path, shadowHost),
+            codeFold: this.codeFoldFor(path, shadowHost),
             onRendered: () => void this.diagramViews.save(path),
           }).mount(container)
         },
@@ -136,8 +136,8 @@ export class BlobViewerController {
     return 'settled'
   }
 
-  private codeToggleFor(path: string, shadowHost: HTMLElement): CodeToggle {
-    return this.codeVisibility.toggleFor({
+  private codeFoldFor(path: string, shadowHost: HTMLElement): CodeFold {
+    return this.codeVisibility.foldFor({
       key: path,
       hostCode: this.blobPage.hostCode(this.page.document),
       isLinked: this.blobPage.isLinkedFrom(this.page.location.hash),

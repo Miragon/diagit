@@ -254,13 +254,12 @@ describe('DiffController', () => {
     expect(fileRoot.querySelector(DIFF_PANEL_TAG)).toBeNull()
   })
 
-  describe('the Code button', () => {
+  describe('the code fold', () => {
     async function codeButtonOf(code: HTMLElement): Promise<HTMLButtonElement> {
       return vi.waitFor(() => {
-        const button =
-          code.previousElementSibling?.shadowRoot?.querySelector<HTMLButtonElement>(
-            '.diagit-code-toggle',
-          )
+        const button = code.previousElementSibling?.shadowRoot?.querySelector<HTMLButtonElement>(
+          '.diagit-code-fold-toggle',
+        )
         expect(button).toBeTruthy()
         return button!
       })
@@ -272,7 +271,7 @@ describe('DiffController', () => {
       start(sourceShowing(fileRoot, Promise.resolve()))
 
       const button = await codeButtonOf(code)
-      expect(button.getAttribute('aria-pressed')).toBe('true')
+      expect(button.getAttribute('aria-expanded')).toBe('true')
       button.click()
 
       const panel = code.previousElementSibling!
@@ -293,7 +292,7 @@ describe('DiffController', () => {
       renderFileBox()
 
       const button = await codeButtonOf(currentCode())
-      expect(button.getAttribute('aria-pressed')).toBe('false')
+      expect(button.getAttribute('aria-expanded')).toBe('false')
       expect(currentCode().previousElementSibling!.hasAttribute('data-code-hidden')).toBe(true)
     })
 
@@ -334,7 +333,7 @@ describe('DiffController', () => {
       )
 
       const button = await codeButtonOf(code)
-      expect(button.getAttribute('aria-pressed')).toBe('true')
+      expect(button.getAttribute('aria-expanded')).toBe('true')
       expect(code.previousElementSibling!.hasAttribute('data-code-hidden')).toBe(false)
     })
 

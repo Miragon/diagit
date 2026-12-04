@@ -47,9 +47,9 @@ The arrows for the previous and the next change in the toolbar select one change
 
 ## The code under the diagram
 
-**Code** at the end of the toolbar hides the text diff below the panel and shows it again. Diagit keeps your choice for each file until you close the page.
+A row under the diagram holds the code. **Hide code** folds it away, **Show code** brings it back. Diagit keeps your choice for each file until you close the page.
 
-What Code shows follows the selection. With no change selected, a bar under the diagram reads **All changes · Whole file** and the text diff below shows the whole file, with its review comments. Select a change with the arrows, and the bar names the element and its type, and below it Diagit shows only the XML of that element, without the layout (BPMNDI), in one column like the text diff: removed lines marked −, added lines marked +, the unchanged lines of the element around them. The text diff steps aside meanwhile. For an element that only moved, the bar says **Only the layout changed**. **Show all** or Esc go back to the whole file. The diagram keeps its size, the XML below it grows with its length.
+The row names what it holds, and that follows the selection. With no change selected, it reads **All changes · Whole file**, and the text diff below shows the whole file, with its review comments. Select a change with the arrows, and the row names the element, its type and how many lines changed. Unfolded, Diagit shows only the XML of that element below it, without the layout (BPMNDI), in one column like the text diff: removed lines marked −, added lines marked +, the unchanged lines of the element around them. The text diff steps aside meanwhile. Stepping to the next change keeps the row open or folded and swaps the code. For an element that only moved, the row says **Only the layout changed** and has nothing to unfold. **Show all** or Esc go back to the whole file. The diagram keeps its size, the XML below it grows with its length. The larger view (dialog and full screen) shows the diagram only, without code.
 
 The code starts shown. To start with the diagram alone, choose **Start with the diagram alone** under **Code under diagrams** on Diagit's options page. The change applies to open pages right away. Some files keep their code even then:
 
@@ -57,7 +57,7 @@ The code starts shown. To start with the diagram alone, choose **Start with the 
 - A link to a line or a comment of the file, such as `#diff-…R42` or `#note_123`, opens the file with its code.
 - When the panel shows an error instead of a diagram, the code stays.
 
-Apart from the start you choose, Diagit never hides the code by itself. When you hide the code of a file with review comments, a number on **Code** counts the comments you do not see.
+Apart from the start you choose, Diagit never hides the code by itself. When the text diff of a file with review comments is not on screen, a button in the row counts the comments you do not see. It opens the whole file with them.
 
 ## Look at one side
 

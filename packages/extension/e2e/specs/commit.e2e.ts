@@ -50,7 +50,7 @@ describe('GitHub commit diff: the Code button', () => {
     await host.scrollIntoView()
     await host.shadow$('.djs-element').waitForExist({ timeout: 20_000 })
 
-    await host.shadow$('.diagit-code-toggle').click()
+    await host.shadow$('.diagit-code-fold-toggle').click()
 
     await expect($('table[data-diff-anchor]')).not.toBeDisplayed()
     await expect($('h3[id^="heading-"]')).toBeDisplayed()

@@ -1,4 +1,5 @@
 import type { ChangeDetail, DiagramDiff } from '../../notations/Notation'
+import type { CodeDescription } from '../../platform/ui/CodeFold'
 import { h } from '../../platform/utils/dom'
 import { XmlLineDiff, type XmlLine } from './XmlLineDiff'
 
@@ -8,23 +9,29 @@ export interface SelectedChange {
   detail: ChangeDetail | null
 }
 
+export interface ShownChange {
+  description: CodeDescription
+  /** Whether the panel shows code of its own in place of the host's: lines, or that there are none. */
+  replacesHostCode: boolean
+}
+
 const CHANGE_CODE_ID = 'diagit-change-code'
 
 const LEADING_WHITESPACE = /^(\s*)(.*)$/s
 const SIGN: Record<XmlLine['kind'], string> = { same: ' ', removed: '−', added: '+' }
 
 /**
- * The bar under the diagram and, for a selected change, the lines of the file it is written on,
- * in one column like the diff of a git host: the old and the new line number, unchanged lines,
- * removed lines (−) and added lines (+), and a gap where lines of the file are left out.
+ * The lines of the file a selected change is written on, under the diagram, in one column like
+ * the diff of a git host: the old and the new line number, unchanged lines, removed lines (−) and
+ * added lines (+), and a gap where lines of the file are left out. The fold above names it.
  */
 export class ChangeCode {
-  private readonly bar = h('div', { class: 'diagit-change-code-bar' })
   private readonly xml = h('div', { class: 'diagit-change-xml' })
-  readonly element = h('section', { class: 'diagit-change-code', id: CHANGE_CODE_ID }, [
-    this.bar,
-    this.xml,
-  ])
+  readonly element = h(
+    'section',
+    { class: 'diagit-change-code', id: CHANGE_CODE_ID, 'aria-label': 'XML of the selected change' },
+    [this.xml],
+  )
   private readonly lineDiff = new XmlLineDiff()
 
   constructor() {
@@ -35,40 +42,27 @@ export class ChangeCode {
     this.element.hidden = true
   }
 
-  showWholeFile(): void {
-    this.show('Code of the whole file', 'All changes', 'Whole file')
-    this.xml.hidden = true
-  }
-
-  /**
-   * Shows the change; returns whether it takes the place of the host's code: its lines, or the
-   * note that only the layout changed.
-   */
-  showChange(change: SelectedChange): boolean {
+  /** Writes the lines of the change; they show only while the fold is open. */
+  showChange(change: SelectedChange, unfolded: boolean): ShownChange {
     const { detail } = change
-    const name = detail?.name || change.id
+    const title = detail?.name || change.id
     const type = detail?.typeLabel ?? ''
     if (change.category === 'moved') {
-      this.show('XML of the selected change', name, type, 'Only the layout changed')
-      this.xml.hidden = true
-      return true
+      this.hide()
+      return {
+        description: { title, details: [type, 'Only the layout changed'], hasCode: false },
+        replacesHostCode: true,
+      }
     }
     const lines = detail ? this.lineDiff.lines(detail.before, detail.after) : []
-    this.show('XML of the selected change', name, type)
-    this.xml.hidden = lines.length === 0
     this.xml.replaceChildren(...this.rows(lines))
-    return lines.length > 0
-  }
-
-  private show(label: string, title: string, ...details: string[]): void {
-    this.element.hidden = false
-    this.element.setAttribute('aria-label', label)
-    this.bar.replaceChildren(
-      h('b', { text: title }),
-      ...details
-        .filter((detail) => detail !== '')
-        .map((detail) => h('span', { class: 'diagit-change-code-muted', text: detail })),
-    )
+    this.element.hidden = !unfolded || lines.length === 0
+    const changedCount = lines.filter((line) => line.kind !== 'same').length
+    const changedLines = changedCount === 1 ? '1 changed line' : `${changedCount} changed lines`
+    return {
+      description: { title, details: [type, ...(changedCount ? [changedLines] : [])] },
+      replacesHostCode: lines.length > 0,
+    }
   }
 
   private rows(lines: readonly XmlLine[]): HTMLElement[] {

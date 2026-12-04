@@ -30,8 +30,11 @@ describe('accessibility (axe, WCAG 2.2 AA)', () => {
         await host.waitForExist({ timeout: 20_000 })
         await host.shadow$('.djs-element').waitForExist({ timeout: 20_000 })
         await AccessibilityAudit.useTheme(panel.host, theme)
-        await host.shadow$('.diagit-code-toggle').click()
-        await expect(host.shadow$('.diagit-code-toggle')).toHaveAttribute('aria-pressed', 'false')
+        await host.shadow$('.diagit-code-fold-toggle').click()
+        await expect(host.shadow$('.diagit-code-fold-toggle')).toHaveAttribute(
+          'aria-expanded',
+          'false',
+        )
 
         await expect(await AccessibilityAudit.violationsIn(panel.host)).toEqual([])
       })

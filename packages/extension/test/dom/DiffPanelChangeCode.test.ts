@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ChangeDetail, DiagramDiff } from '../../src/notations/Notation'
-import { CodeToggle } from '../../src/platform/ui/CodeToggle'
+import { CodeFold } from '../../src/platform/ui/CodeFold'
 import { DiffPanel } from '../../src/views/diff-viewer/DiffPanel'
 import { FakeDiffer } from '../fakes/FakeDiffer'
 import { FakeIntersectionObserver } from '../fakes/FakeIntersectionObserver'
@@ -48,8 +48,8 @@ const DETAILS: Record<string, ChangeDetail> = {
 let panel: DiffPanel | null = null
 let hostCodeHidden = false
 
-function mounted(): { container: HTMLElement; codeToggle: CodeToggle } {
-  const codeToggle = new CodeToggle({
+function mounted(): { container: HTMLElement; codeFold: CodeFold } {
+  const codeFold = new CodeFold({
     shown: true,
     hideCode: (hidden) => {
       hostCodeHidden = hidden
@@ -64,14 +64,16 @@ function mounted(): { container: HTMLElement; codeToggle: CodeToggle } {
     label: 'BPMN',
     filePath: 'flows/order.bpmn',
     reportContext: FAKE_REPORT_CONTEXT,
-    codeToggle,
+    codeFold,
   }).mount(container)
   FakeIntersectionObserver.bringNear()
-  return { container, codeToggle }
+  return { container, codeFold }
 }
 
-const bar = (container: HTMLElement) =>
-  container.querySelector<HTMLElement>('.diagit-change-code-bar')!
+const foldRow = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>('.diagit-code-fold')!
+const foldButton = (container: HTMLElement) =>
+  container.querySelector<HTMLButtonElement>('.diagit-code-fold-toggle')!
 const changeCode = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('.diagit-change-code')!
 const xml = (container: HTMLElement) => container.querySelector<HTMLElement>('.diagit-change-xml')!
@@ -89,10 +91,12 @@ const numbers = (container: HTMLElement) =>
   )
 const next = (container: HTMLElement) =>
   container.querySelector<HTMLButtonElement>('button[aria-label="Next change"]')!.click()
-const barText = (container: HTMLElement) =>
-  [...bar(container).children].map((part) => part.textContent).join(' | ')
+const rowText = (container: HTMLElement) =>
+  [...container.querySelector('.diagit-code-fold-label')!.children]
+    .map((part) => part.textContent)
+    .join(' | ')
 
-async function loaded(): Promise<{ container: HTMLElement; codeToggle: CodeToggle }> {
+async function loaded(): Promise<{ container: HTMLElement; codeFold: CodeFold }> {
   const mount = mounted()
   await vi.waitFor(() =>
     expect(
@@ -120,10 +124,10 @@ describe('DiffPanel: the code of the selected change', () => {
   it('keeps the place of the bar while the diagrams load, so the page does not jump', () => {
     const { container } = mounted()
 
-    expect(barText(container)).toBe('All changes | Whole file')
+    expect(rowText(container)).toBe('All changes | Whole file')
   })
 
-  it('drops the bar when the changes cannot be computed', async () => {
+  it('names the whole file when the changes cannot be computed', async () => {
     const differ = new FakeDiffer(DIFF, [], DETAILS)
     vi.spyOn(differ, 'compare').mockRejectedValue(new Error('unsupported element'))
     const container = document.createElement('div')
@@ -135,28 +139,29 @@ describe('DiffPanel: the code of the selected change', () => {
       label: 'BPMN',
       filePath: 'flows/order.bpmn',
       reportContext: FAKE_REPORT_CONTEXT,
-      codeToggle: new CodeToggle({ shown: true, hideCode: () => {} }),
+      codeFold: new CodeFold({ shown: true, hideCode: () => {} }),
     }).mount(container)
     FakeIntersectionObserver.bringNear()
 
-    await vi.waitFor(() => expect(changeCode(container).hidden).toBe(true))
+    await vi.waitFor(() => expect(rowText(container)).toBe('Whole file'))
+    expect(changeCode(container).hidden).toBe(true)
   })
 
   it('names the whole file under the diagram while no change is selected', async () => {
     const { container } = await loaded()
 
-    expect(barText(container)).toBe('All changes | Whole file')
-    expect(xml(container).hidden).toBe(true)
+    expect(rowText(container)).toBe('All changes | Whole file')
+    expect(changeCode(container).hidden).toBe(true)
     expect(hostCodeHidden).toBe(false)
   })
 
   it('shows only the XML of a selected change, before and after, instead of the host code', async () => {
-    const { container, codeToggle } = await loaded()
+    const { container } = await loaded()
 
     next(container)
     next(container)
 
-    expect(barText(container)).toBe('Charge card | Service task')
+    expect(rowText(container)).toBe('Charge card | Service task | 3 changed lines')
     expect(lines(container)).toEqual([
       'added:  <bpmn:message id="Message_1" />',
       'same:    <bpmn:serviceTask id="Task_1">',
@@ -165,8 +170,8 @@ describe('DiffPanel: the code of the selected change', () => {
       'same:    </bpmn:serviceTask>',
     ])
     expect(hostCodeHidden).toBe(true)
-    expect(codeToggle.element.getAttribute('aria-pressed')).toBe('true')
-    expect(codeToggle.element.getAttribute('aria-controls')).toBe(changeCode(container).id)
+    expect(foldButton(container).getAttribute('aria-expanded')).toBe('true')
+    expect(foldButton(container).getAttribute('aria-controls')).toBe(changeCode(container).id)
   })
 
   it('shows an added element as added lines, named by its id', async () => {
@@ -174,7 +179,7 @@ describe('DiffPanel: the code of the selected change', () => {
 
     next(container)
 
-    expect(barText(container)).toBe('Task_new | User task')
+    expect(rowText(container)).toBe('Task_new | User task | 1 changed line')
     expect(lines(container)).toEqual(['added:<bpmn:userTask id="Task_new" />'])
   })
 
@@ -220,8 +225,9 @@ describe('DiffPanel: the code of the selected change', () => {
     next(container)
     next(container)
 
-    expect(barText(container)).toBe('Done | End event | Only the layout changed')
-    expect(xml(container).hidden).toBe(true)
+    expect(rowText(container)).toBe('Done | End event | Only the layout changed')
+    expect(changeCode(container).hidden).toBe(true)
+    expect(foldButton(container).disabled).toBe(true)
     expect(hostCodeHidden).toBe(true)
   })
 
@@ -233,7 +239,7 @@ describe('DiffPanel: the code of the selected change', () => {
       .querySelector('.diagit-diff-root')!
       .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
 
-    expect(barText(container)).toBe('All changes | Whole file')
+    expect(rowText(container)).toBe('All changes | Whole file')
     expect(hostCodeHidden).toBe(false)
 
     next(container)
@@ -241,24 +247,40 @@ describe('DiffPanel: the code of the selected change', () => {
     next(container)
     next(container)
 
-    expect(barText(container)).toBe('All changes | Whole file')
+    expect(rowText(container)).toBe('All changes | Whole file')
   })
 
-  it('shows neither the bar nor the code while Code is off', async () => {
-    const { container, codeToggle } = await loaded()
+  it('keeps naming the selected change while its code is folded away', async () => {
+    const { container } = await loaded()
     next(container)
 
-    codeToggle.element.click()
+    foldButton(container).click()
 
+    expect(rowText(container)).toBe('Task_new | User task | 1 changed line')
     expect(changeCode(container).hidden).toBe(true)
     expect(hostCodeHidden).toBe(true)
 
-    codeToggle.element.click()
+    foldButton(container).click()
 
-    expect(barText(container)).toBe('Task_new | User task')
+    expect(changeCode(container).hidden).toBe(false)
   })
 
-  it('shows no bar in Plain', async () => {
+  it('keeps the fold as it is while stepping, swapping the code of each change', async () => {
+    const { container } = await loaded()
+    foldButton(container).click()
+    next(container)
+
+    expect(changeCode(container).hidden).toBe(true)
+
+    foldButton(container).click()
+    next(container)
+
+    expect(foldButton(container).getAttribute('aria-expanded')).toBe('true')
+    expect(rowText(container)).toBe('Charge card | Service task | 3 changed lines')
+    expect(changeCode(container).hidden).toBe(false)
+  })
+
+  it('names the whole file in Plain', async () => {
     const { container } = await loaded()
 
     const plain = [...container.querySelectorAll('button')].find(
@@ -266,6 +288,7 @@ describe('DiffPanel: the code of the selected change', () => {
     )
     plain!.click()
 
+    expect(rowText(container)).toBe('Whole file')
     expect(changeCode(container).hidden).toBe(true)
     expect(hostCodeHidden).toBe(false)
   })
@@ -283,15 +306,28 @@ describe('DiffPanel: the code of the selected change', () => {
     ])
   })
 
-  it('counts the review comments that the code of the change hides', async () => {
-    const { container, codeToggle } = await loaded()
-    codeToggle.countReviewComments(2)
-    const count = codeToggle.element.querySelector<HTMLElement>('.diagit-code-count')!
-    expect(count.hidden).toBe(true)
+  it('puts the fold under the diagram, not into the toolbar', async () => {
+    const { container } = await loaded()
+
+    expect(container.querySelector('.diagit-toolbar .diagit-code-fold')).toBeNull()
+    expect(foldRow(container).nextElementSibling).toBe(changeCode(container))
+  })
+
+  it('points to the review comments the code of the change hides and leads back to them', async () => {
+    const { container, codeFold } = await loaded()
+    codeFold.countReviewComments(2)
+    const comments = container.querySelector<HTMLButtonElement>('.diagit-code-fold-comments')!
+    expect(comments.hidden).toBe(true)
 
     next(container)
 
-    expect(count.textContent).toBe('2')
-    expect(count.hidden).toBe(false)
+    expect(comments.textContent).toBe('2 review comments')
+    expect(comments.hidden).toBe(false)
+
+    comments.click()
+
+    expect(rowText(container)).toBe('All changes | Whole file')
+    expect(hostCodeHidden).toBe(false)
+    expect(comments.hidden).toBe(true)
   })
 })

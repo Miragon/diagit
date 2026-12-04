@@ -78,8 +78,7 @@
   color: var(--fg-muted);
 }
 
-.diagit-toolbar-end,
-.diagit-code-toggle {
+.diagit-toolbar-end {
   margin-left: auto;
 }
 
@@ -204,9 +203,122 @@
   border-bottom: none;
 }
 
-/* The larger view shows no code, so the Code button would only switch the page behind it. */
-.diagit-wrap:is(:fullscreen, .diagit-expanded > *) .diagit-code-toggle {
+/* The larger view shows no code, so the fold would only switch the page behind it. */
+.diagit-wrap:is(:fullscreen, .diagit-expanded > *) .diagit-code-fold {
   display: none;
+}
+
+/* The row under the diagram that folds the code away or shows it, and names what it holds. */
+.diagit-code-fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13px;
+}
+
+.diagit-file-panel > .diagit-code-fold {
+  border-top: none;
+}
+
+.diagit-code-fold[hidden],
+.diagit-code-fold-comments[hidden],
+.diagit-code-fold-chevron[hidden] {
+  display: none;
+}
+
+.diagit-code-fold-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--cd-shell-zeile);
+  box-sizing: border-box;
+  padding: 6px var(--cd-shell-rand);
+  border: none;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--cd-motion-fast) var(--cd-ease);
+}
+
+.diagit-code-fold-toggle:hover:not(:disabled) {
+  background: var(--btn-hover);
+}
+
+.diagit-code-fold-toggle:focus-visible {
+  outline: 2px solid var(--cd-ui-fokus);
+  outline-offset: -2px;
+}
+
+.diagit-code-fold-toggle:disabled {
+  cursor: default;
+}
+
+.diagit-code-fold-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.diagit-code-fold-chevron svg,
+.diagit-code-fold-comments svg {
+  width: 16px;
+  height: 16px;
+}
+
+.diagit-code-fold-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.diagit-code-fold-muted {
+  color: var(--fg-muted);
+}
+
+.diagit-code-fold-muted + .diagit-code-fold-muted::before {
+  content: '· ';
+}
+
+.diagit-code-fold-action {
+  margin-left: auto;
+  color: var(--cd-ui-link);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.diagit-code-fold-comments {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-right: var(--cd-shell-rand);
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--cd-radius-pill);
+  background: var(--btn-bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.diagit-code-fold-comments:hover {
+  border-color: var(--cd-ui-interaktion);
+  color: var(--cd-ui-link);
+}
+
+.diagit-code-fold-comments:focus-visible {
+  outline: 2px solid var(--cd-ui-fokus);
+  outline-offset: 2px;
 }
 
 /* Focused pane: wheel zoom is live. */

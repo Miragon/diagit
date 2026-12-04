@@ -191,7 +191,7 @@ describe('BlobViewerController', () => {
     expect(document.querySelector(HOST_TAG)).toBeNull()
   })
 
-  describe('the Code button', () => {
+  describe('the code fold', () => {
     function start(controllerBlobPage = blobPage): void {
       new BlobViewerController(
         pageAt('/o/r/blob/main/order.bpmn'),
@@ -207,7 +207,7 @@ describe('BlobViewerController', () => {
       const button = await vi.waitFor(() => {
         const found = document
           .querySelector(HOST_TAG)
-          ?.shadowRoot?.querySelector<HTMLButtonElement>('.diagit-code-toggle')
+          ?.shadowRoot?.querySelector<HTMLButtonElement>('.diagit-code-fold-toggle')
         expect(found).toBeTruthy()
         return found!
       })
@@ -220,13 +220,23 @@ describe('BlobViewerController', () => {
 
       const button = await mountedCodeButton()
       const panel = document.querySelector(HOST_TAG)!
-      expect(button.getAttribute('aria-pressed')).toBe('true')
+      expect(button.getAttribute('aria-expanded')).toBe('true')
       expect(panel.hasAttribute(CODE_HIDDEN_ATTRIBUTE)).toBe(false)
 
       button.click()
 
       expect(panel.hasAttribute(CODE_HIDDEN_ATTRIBUTE)).toBe(true)
       expect(getComputedStyle(document.querySelector('.code')!).display).toBe('none')
+    })
+
+    it('puts the fold under the diagram, not into the toolbar', async () => {
+      document.body.innerHTML = '<section id="file"><div class="code"></div></section>'
+      start()
+
+      const button = await mountedCodeButton()
+
+      expect(button.closest('.diagit-toolbar')).toBeNull()
+      expect(button.closest('.diagit-file-panel')!.lastElementChild).toBe(button.parentElement)
     })
 
     it('keeps the choice when the host renders the file again', async () => {
@@ -237,7 +247,7 @@ describe('BlobViewerController', () => {
       document.body.innerHTML = '<section id="file"><div class="code"></div></section>'
 
       const button = await mountedCodeButton()
-      expect(button.getAttribute('aria-pressed')).toBe('false')
+      expect(button.getAttribute('aria-expanded')).toBe('false')
       expect(document.querySelector(HOST_TAG)!.hasAttribute(CODE_HIDDEN_ATTRIBUTE)).toBe(true)
     })
 
@@ -259,7 +269,7 @@ describe('BlobViewerController', () => {
       const panel = document.querySelector(HOST_TAG)!
       await vi.waitFor(() => expect(panel.shadowRoot!.querySelector('.diagit-notice')).toBeTruthy())
       expect(panel.hasAttribute(CODE_HIDDEN_ATTRIBUTE)).toBe(false)
-      expect(button.hidden).toBe(true)
+      expect(button.closest<HTMLElement>('.diagit-code-fold')!.hidden).toBe(true)
     })
 
     it('starts with the code shown on a link to a line, even when the options say alone', async () => {
@@ -278,7 +288,7 @@ describe('BlobViewerController', () => {
       ).start()
 
       const button = await mountedCodeButton()
-      expect(button.getAttribute('aria-pressed')).toBe('true')
+      expect(button.getAttribute('aria-expanded')).toBe('true')
       expect(document.querySelector(HOST_TAG)!.hasAttribute(CODE_HIDDEN_ATTRIBUTE)).toBe(false)
     })
 

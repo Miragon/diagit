@@ -9,7 +9,7 @@ import { filePathLabel } from '../../platform/utils/fileLabel'
 import { detectHostTheme } from '../../platform/utils/hostTheme'
 import { ZoomControls, type Zoomable } from '../../platform/ui/ZoomControls'
 import { AutoFit } from '../../platform/ui/AutoFit'
-import type { CodeToggle } from '../../platform/ui/CodeToggle'
+import { WHOLE_FILE, type CodeDescription, type CodeFold } from '../../platform/ui/CodeFold'
 import { ChangeCode } from './ChangeCode'
 import { ChangeControls } from './ChangeControls'
 import { ChangeNavigator } from './ChangeNavigator'
@@ -23,7 +23,7 @@ export interface DiffPanelOptions extends DiffLoaders {
   label: string
   filePath: string
   reportContext: ReportContext
-  codeToggle?: CodeToggle
+  codeFold?: CodeFold
   onRendered?: () => void
   onOwnPage?: boolean
 }
@@ -35,6 +35,7 @@ const NO_CHANGES: DiagramComparison = {
   diff: { added: [], removed: [], changed: [], moved: [] },
   detail: () => null,
 }
+const ALL_CHANGES: CodeDescription = { title: 'All changes', details: ['Whole file'] }
 const CATEGORIES_BY_PRIORITY = ['added', 'removed', 'changed', 'moved'] as const
 const ONE_SCREEN_AROUND_THE_VIEWPORT = '100% 0px'
 
@@ -104,8 +105,8 @@ export class DiffPanel implements PanelHandle, Zoomable {
     this.notices = new DiffNotices(options.label, options.reportContext)
     this.modelView = options.hasNoOldVersion ? 'plain' : 'diff'
     this.changeControls.element.before(filePathLabel(options.filePath))
-    if (options.codeToggle) {
-      this.showCodeOfChanges(options.codeToggle)
+    if (options.codeFold) {
+      this.showCodeOfChanges(options.codeFold)
     }
     if (options.onOwnPage) {
       this.zoomControls.allowFullScreen(this.root)
@@ -135,11 +136,15 @@ export class DiffPanel implements PanelHandle, Zoomable {
     return this
   }
 
-  private showCodeOfChanges(codeToggle: CodeToggle): void {
-    this.toolbar.append(codeToggle.element)
-    this.root.append(this.changeCode.element)
-    codeToggle.alsoControls(this.changeCode.element)
-    this.stopFollowingCode = codeToggle.onChange(() => this.showChangeCode())
+  private showCodeOfChanges(codeFold: CodeFold): void {
+    this.root.append(codeFold.element, this.changeCode.element)
+    codeFold.alsoControls(this.changeCode.element)
+    const stopFollowing = codeFold.onChange(() => this.showChangeCode())
+    const stopLeadingToComments = codeFold.onCommentsWanted(() => this.changeControls.showAll())
+    this.stopFollowingCode = () => {
+      stopFollowing()
+      stopLeadingToComments()
+    }
     this.root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !this.zoomControls.isEnlarged) {
         this.changeControls.showAll()
@@ -221,30 +226,25 @@ export class DiffPanel implements PanelHandle, Zoomable {
   }
 
   private showChangeCode(): void {
-    const codeToggle = this.options.codeToggle
-    if (!codeToggle) {
+    const codeFold = this.options.codeFold
+    if (!codeFold) {
       return
     }
-    const { comparison } = this
-    const diffStillLoading = !this.finishedViews.has('diff')
-    const showsBar = this.modelView === 'diff' && (comparison !== null || diffStillLoading)
-    if (!showsBar || !codeToggle.codeShown) {
+    const listsChanges =
+      this.modelView === 'diff' && (this.comparison !== null || !this.finishedViews.has('diff'))
+    const id = listsChanges && this.comparison ? this.changeControls.selectedId : null
+    if (id === null || !this.comparison) {
       this.changeCode.hide()
-      codeToggle.showCodeInPanel(false)
+      codeFold.describe(listsChanges ? ALL_CHANGES : WHOLE_FILE)
+      codeFold.showCodeInPanel(false)
       return
     }
-    const id = this.changeControls.selectedId
-    if (id === null || !comparison) {
-      this.changeCode.showWholeFile()
-      codeToggle.showCodeInPanel(false)
-      return
-    }
-    const showsCode = this.changeCode.showChange({
-      id,
-      category: this.categoryOf(id),
-      detail: comparison.detail(id),
-    })
-    codeToggle.showCodeInPanel(showsCode)
+    const shown = this.changeCode.showChange(
+      { id, category: this.categoryOf(id), detail: this.comparison.detail(id) },
+      codeFold.codeShown,
+    )
+    codeFold.describe(shown.description)
+    codeFold.showCodeInPanel(shown.replacesHostCode)
   }
 
   private categoryOf(id: string): keyof DiagramDiff {
@@ -257,7 +257,7 @@ export class DiffPanel implements PanelHandle, Zoomable {
   private allowHidingCodeWhileDiagramShows(): void {
     const stillLoading = !this.finishedViews.has(this.modelView)
     const showsDiagram = this.visibleViewers().some((viewer) => viewer !== null)
-    this.options.codeToggle?.allowHiding(stillLoading || showsDiagram)
+    this.options.codeFold?.allowHiding(stillLoading || showsDiagram)
   }
 
   private trackZoomLevel(): void {

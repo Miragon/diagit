@@ -77,33 +77,6 @@
   background: var(--cd-ui-hover);
 }
 
-.btn-toggle:hover:not(:disabled) {
-  background: var(--cd-ui-hover);
-}
-
-.btn-toggle[aria-pressed='true'] {
-  border-color: var(--cd-ui-interaktion);
-  background: var(--cd-ui-hover);
-  color: var(--cd-ui-link);
-}
-
-.diagit-code-count {
-  min-width: 18px;
-  box-sizing: border-box;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--cd-blau);
-  color: var(--cd-weiss);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  line-height: 18px;
-  text-align: center;
-}
-
-.diagit-code-count[hidden] {
-  display: none;
-}
-
 .btn-quiet-danger svg {
   color: var(--cd-ui-danger);
 }
