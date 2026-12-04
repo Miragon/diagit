@@ -19,7 +19,7 @@ export interface ShadowPanelOptions<Handle extends PanelHandle> {
 
 export type ShadowPanel<Handle extends PanelHandle> = ShadowRootContentScriptUi<Handle>
 
-const BODY_CHANGES: MutationObserverInit = { childList: true, subtree: true }
+const PAGE_CHANGES: MutationObserverInit = { childList: true, subtree: true }
 
 export class HostPage {
   constructor(
@@ -52,7 +52,7 @@ export class HostPage {
   }
 
   onChange(delayMs: number, onChange: () => void): void {
-    const { schedule } = this.watch(this.document.body, BODY_CHANGES, delayMs, onChange)
+    const { schedule } = this.watch(this.document.documentElement, PAGE_CHANGES, delayMs, onChange)
     this.onNavigation(schedule)
   }
 

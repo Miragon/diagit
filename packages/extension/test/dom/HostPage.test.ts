@@ -23,6 +23,19 @@ describe('HostPage.onChange', () => {
     expect(onChange).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps reacting after the host replaces the body element', async () => {
+    const onChange = vi.fn()
+    page.onChange(10, onChange)
+
+    document.body.replaceWith(document.createElement('body'))
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    onChange.mockClear()
+    document.body.append(document.createElement('div'))
+    await new Promise((resolve) => setTimeout(resolve, 30))
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
   it('stops reacting once the content script is invalidated', async () => {
     const onChange = vi.fn()
     page.onChange(10, onChange)
