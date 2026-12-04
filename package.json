@@ -36,5 +36,14 @@
     "prettier": "3.10.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"
+  },
+  "overrides": {
+    "mocha": {
+      "glob": "14.0.6",
+      "minimatch": "11.0.9"
+    },
+    "readdir-glob": {
+      "minimatch": "11.0.9"
+    }
   }
 }
