@@ -9,6 +9,9 @@ const toCount = (data: unknown): number => {
   return Number(data.count)
 }
 
+// Enough for a backtracking host-page check to stall for seconds, few enough that it still ends.
+const LONG_COMMENT_RUN = 28
+
 function rejectionOf(source: string): ModelRejected {
   try {
     parseJsonModel(source, toCount)
@@ -39,11 +42,30 @@ describe('parseJsonModel', () => {
     expect(err.reason).toBe('unsupported')
     expect(err.cause).toEqual(new Error('Not a counter'))
   })
+
+  it('rejects text with a long run of leading comments as malformed without stalling', () => {
+    const commentedGarbage = '<!-- generated -->\n'.repeat(LONG_COMMENT_RUN) + '{"count":3'
+
+    const startedAt = performance.now()
+    const err = rejectionOf(commentedGarbage)
+    const elapsedMs = performance.now() - startedAt
+
+    expect(err.reason).toBe('malformed')
+    expect(elapsedMs).toBeLessThan(100)
+  })
 })
 
 describe('parseJsonModel with a host page served instead of the file', () => {
   it('keeps the original parse error, so the user can report it', () => {
     const page = '<!DOCTYPE html><html><body>Sign in</body></html>'
+
+    expect(() => parseJsonModel(page, toCount)).toThrow(SyntaxError)
+  })
+
+  it('still recognises the page behind a long run of leading comments', () => {
+    const page =
+      '<!-- served by the SSO proxy -->\n'.repeat(LONG_COMMENT_RUN) +
+      '<html><body>Sign in</body></html>'
 
     expect(() => parseJsonModel(page, toCount)).toThrow(SyntaxError)
   })

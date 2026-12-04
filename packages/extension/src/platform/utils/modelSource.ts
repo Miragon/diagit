@@ -1,6 +1,7 @@
 import { ModelRejected } from '../ModelRejected'
 
-const HOST_PAGE = /^\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*<(!doctype\s+html|html)[\s>]/i
+const HOST_PAGE =
+  /^\s*(<\?xml[^>]*\?>\s*)?(<!--(?:(?!-->)[\s\S])*-->\s*)*<(!doctype\s+html|html)[\s>]/i
 
 /**
  * Tells why an XML notation could not parse a source, or `null` when the cause may be

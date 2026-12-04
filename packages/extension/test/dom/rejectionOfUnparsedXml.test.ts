@@ -35,6 +35,7 @@ describe('rejectionOfUnparsedXml', () => {
     ['leading whitespace', '\n  <!doctype html><html><br></html>'],
     ['an XML declaration', '<?xml version="1.0"?>\n<!DOCTYPE html><html><br></html>'],
     ['a leading comment', '<!-- served by the SSO proxy -->\n<html><br></html>'],
+    ['a long run of leading comments', '<!-- proxy -->\n'.repeat(1000) + '<html><br></html>'],
   ])('leaves a host page served instead of the file to Diagit: %s', (_shape, page) => {
     expect(reasonOf(page)).toBeNull()
   })
