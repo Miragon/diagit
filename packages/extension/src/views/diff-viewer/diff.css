@@ -16,12 +16,6 @@
   container: diagit-diff-root / inline-size;
 }
 
-/* With the host's code hidden, the panel closes the host's rounded file box (utils/hostCorner.ts). */
-:host([data-code-hidden]) .diagit-diff-root:not(:fullscreen, .diagit-expanded > *) {
-  overflow: clip;
-  border-radius: 0 0 var(--diagit-host-corner, 0) var(--diagit-host-corner, 0);
-}
-
 .diagit-diff-area {
   position: relative;
 }

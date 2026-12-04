@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { fitIntoHostCorners } from '../../src/platform/utils/hostCorner'
+import { clipHostFrameCorners } from '../../src/platform/utils/hostCorner'
 
 afterEach(() => {
   document.body.innerHTML = ''
+  document.body.style.borderRadius = ''
 })
 
 function panelIn(fileBoxStyle: string): { panel: HTMLElement; fileBox: HTMLElement } {
@@ -13,22 +14,24 @@ function panelIn(fileBoxStyle: string): { panel: HTMLElement; fileBox: HTMLEleme
   }
 }
 
-describe('fitIntoHostCorners', () => {
-  it('gives the panel the inner radius of the rounded file box around it', () => {
-    const { panel, fileBox } = panelIn('border: 1px solid; border-radius: 6px')
+describe('clipHostFrameCorners', () => {
+  it('clips the rounded file box around the panel until undone', () => {
+    const { panel, fileBox } = panelIn('border: 1px solid; border-radius: 6px; overflow: visible')
 
-    fitIntoHostCorners(panel, fileBox)
+    const unclip = clipHostFrameCorners(panel, fileBox)
+    expect(fileBox.style.overflow).toBe('clip')
 
-    expect(panel.style.getPropertyValue('--diagit-host-corner')).toBe('5px')
+    unclip()
+    expect(fileBox.style.overflow).toBe('visible')
   })
 
-  it('leaves the panel square when no box up to the file root is rounded', () => {
+  it('clips nothing when no box up to the file root is rounded', () => {
     document.body.style.borderRadius = '8px'
     const { panel, fileBox } = panelIn('border: 1px solid')
 
-    fitIntoHostCorners(panel, fileBox)
+    clipHostFrameCorners(panel, fileBox)
 
-    expect(panel.style.getPropertyValue('--diagit-host-corner')).toBe('')
-    document.body.style.borderRadius = ''
+    expect(fileBox.style.overflow).toBe('')
+    expect(document.body.style.overflow).toBe('')
   })
 })

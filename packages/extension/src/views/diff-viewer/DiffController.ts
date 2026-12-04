@@ -16,7 +16,7 @@ import { DiffPanel } from './DiffPanel'
 import { Notice } from '../../platform/ui/Notice'
 import type { CodeToggle } from '../../platform/ui/CodeToggle'
 import { CodeVisibility } from '../../platform/ui/CodeVisibility'
-import { fitIntoHostCorners } from '../../platform/utils/hostCorner'
+import { clipHostFrameCorners } from '../../platform/utils/hostCorner'
 import type { HostPage, PanelHandle, ShadowPanel } from '../../platform/page/HostPage'
 import { DiagramViewsLocalStorage } from '../../platform/settings/DiagramViewsLocalStorage'
 import type { ReportContext } from '../../platform/DiagitRepository'
@@ -146,13 +146,14 @@ export class DiffController {
 
   private async mount(block: DiffFileBlock, differ: DiagramDiffer, pageKey: string): Promise<void> {
     let codeToggle: CodeToggle | undefined
+    let unclipFrame = () => {}
     const panel = await this.page.mountPanel({
       name: DIFF_PANEL_TAG,
       anchor: block.anchor,
       append: block.append,
       css: [differ.css, diffCss].join('\n'),
       render: (container, shadowHost) => {
-        fitIntoHostCorners(shadowHost, block.fileRoot)
+        unclipFrame = clipHostFrameCorners(shadowHost, block.fileRoot)
         codeToggle = this.codeToggleFor(block, pageKey, shadowHost)
         return new DiffPanel({
           differ,
@@ -167,7 +168,11 @@ export class DiffController {
         }).mount(container)
       },
     })
-    this.keepOnPage(panel, block, pageKey, this.mirrorFile(panel, block, codeToggle))
+    const stopMirroring = this.mirrorFile(panel, block, codeToggle)
+    this.keepOnPage(panel, block, pageKey, () => {
+      stopMirroring()
+      unclipFrame()
+    })
   }
 
   private codeToggleFor(
