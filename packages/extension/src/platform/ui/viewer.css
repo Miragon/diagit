@@ -204,6 +204,11 @@
   border-bottom: none;
 }
 
+/* The larger view shows no code, so the Code button would only switch the page behind it. */
+.diagit-wrap:is(:fullscreen, .diagit-expanded > *) .diagit-code-toggle {
+  display: none;
+}
+
 /* Focused pane: wheel zoom is live. */
 .diagit-canvas.is-active,
 .diagit-diff-area.is-active {
