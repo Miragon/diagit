@@ -38,10 +38,30 @@ const selected = (process.env.WDIO_BROWSERS ?? 'chrome,edge,firefox')
 // (`npm run build`), not `e2e:build`.
 const live = Boolean(process.env.WDIO_LIVE)
 
+const gitlab = Boolean(process.env.WDIO_GITLAB)
+const usesFixtureServer = !live && !gitlab
+
+function retriesForMode(): number {
+  if (live) {
+    return 2
+  }
+  return gitlab ? 1 : 0
+}
+
+function specsForMode(): string[] {
+  if (live) {
+    return ['./e2e/live/**/*.e2e.ts']
+  }
+  if (gitlab) {
+    return ['./e2e/gitlab/specs/**/*.e2e.ts']
+  }
+  return ['./e2e/specs/**/*.e2e.ts']
+}
+
 // Firefox lets WebDriver BiDi read an extension tab (moz-extension://, the
 // standalone viewer opened from the placement notice) only with system access.
 // geckodriver refuses this variable as a capability, so Firefox inherits it.
-if (selected.includes('firefox') && !live) {
+if (selected.includes('firefox') && usesFixtureServer) {
   process.env.MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = '1'
 }
 
@@ -95,7 +115,7 @@ export const config: Options.Testrunner = {
   runner: 'local',
   autoXvfb: false,
 
-  specs: live ? ['./e2e/live/**/*.e2e.ts'] : ['./e2e/specs/**/*.e2e.ts'],
+  specs: specsForMode(),
   maxInstances: 1, // one extension-loaded browser at a time keeps the SW/add-on state simple
 
   capabilities: selected.map((name) => {
@@ -107,18 +127,17 @@ export const config: Options.Testrunner = {
   }),
 
   logLevel: 'warn',
-  baseUrl: `http://localhost:${PORT}`,
+  baseUrl: gitlab ? process.env.GITLAB_URL : `http://localhost:${PORT}`,
   waitforTimeout: 20_000,
   connectionRetryTimeout: 120_000,
   connectionRetryCount: 3,
 
   framework: 'mocha',
   reporters: ['spec'],
-  mochaOpts: { ui: 'bdd', timeout: 60_000, retries: live ? 2 : 0 },
+  mochaOpts: { ui: 'bdd', timeout: 60_000, retries: retriesForMode() },
 
   onPrepare: async () => {
-    // The live canary drives real github.com, so it needs no fixture server.
-    if (!live) {
+    if (usesFixtureServer) {
       server = await startFixtureServer(PORT)
     }
   },
