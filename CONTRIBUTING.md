@@ -135,7 +135,28 @@ is A/B-tested and occasionally flaky, so it must never block a merge. A failed
 scheduled run opens an issue labelled `canary`, or comments on the open one. When
 it goes red, GitHub changed its DOM: update the selector file (and refresh the
 fixtures), then close the issue.
-A GitLab canary is a tracked follow-up.
+
+### Self-managed GitLab (nightly)
+
+The canary above only covers github.com. A second suite covers GitLab: it starts GitLab CE in a
+container, seeds a private project (a BPMN file, a merge request that changes it and a commit),
+signs in as `root` and checks that the viewer and the diff panels render on the blob page, the
+merge request diffs and the commit page (`packages/extension/e2e/gitlab`).
+
+```bash
+npm run e2e:build      -w @diagit/extension   # E2E build, the specs drive `.output`
+npm run test:e2e:gitlab -w @diagit/extension  # start, seed, run the specs, remove the container
+```
+
+It runs on the host in headless Chrome, with `docker` or, via `CONTAINER_ENGINE=podman`, podman. The first start
+pulls the image (about 1.5 GB) and boots in two to five minutes. `KEEP_GITLAB=1` keeps the container for
+debugging (remove it with `e2e/gitlab/stop.sh`), `GITLAB_IMAGE_TAG` pins a GitLab version, and `WDIO_BROWSERS=firefox` switches to Firefox. When the run fails, the GitLab log lands in
+`packages/extension/.output/gitlab-e2e/gitlab.log`.
+
+It runs **nightly** (`.github/workflows/gitlab-e2e.yml`) and on demand through _Run workflow_, which takes an
+`image-tag` to reproduce a failure against a pinned GitLab version. It never runs on PRs or pushes.
+The run uploads a screenshot per test as an artifact. A failed nightly run opens an issue labelled
+`gitlab-e2e`, or comments on the open one.
 
 ## Loading the extension unpacked
 

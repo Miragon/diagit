@@ -2,7 +2,12 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     "packages/extension": {
-      "entry": ["e2e/specs/**/*.e2e.ts", "e2e/live/**/*.e2e.ts"],
+      "entry": [
+        "e2e/specs/**/*.e2e.ts",
+        "e2e/live/**/*.e2e.ts",
+        "e2e/gitlab/specs/**/*.e2e.ts",
+        "e2e/gitlab/seed.ts"
+      ],
       "ignoreDependencies": ["@wdio/local-runner"]
     }
   },
