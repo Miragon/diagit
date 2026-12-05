@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.13.0](https://github.com/Miragon/diagit/compare/v0.12.0...v0.13.0) (2026-12-05)
+
+
+### Features
+
+* fold the code under the diagram instead of a Code button ([#296](https://github.com/Miragon/diagit/issues/296)) ([8baaf44](https://github.com/Miragon/diagit/commit/8baaf4461e55b0a891cda5536c2ae76b66a52793)), closes [#295](https://github.com/Miragon/diagit/issues/295)
+
+
+### Bug Fixes
+
+* **deps:** Bump the npm-minor-patch group with 9 updates ([#289](https://github.com/Miragon/diagit/issues/289)) ([bd199f4](https://github.com/Miragon/diagit/commit/bd199f4703bd13470d0e5fcd5e6a14e9c369ac8e))
+* hide the Code button in the larger view ([#294](https://github.com/Miragon/diagit/issues/294)) ([a6c8bed](https://github.com/Miragon/diagit/commit/a6c8bedfe95f14812db0c1fddf748ed9a7e20818))
+* keep the host-page check linear on many leading comments ([#291](https://github.com/Miragon/diagit/issues/291)) ([ab76efa](https://github.com/Miragon/diagit/commit/ab76efa11d9020aad2244cd8173fb704b9456262)), closes [#285](https://github.com/Miragon/diagit/issues/285)
+* keep the rounded corners of the file box around a diagram ([#293](https://github.com/Miragon/diagit/issues/293)) ([40eb911](https://github.com/Miragon/diagit/commit/40eb911942dda436d27a3754eb98032e1f48c561))
+* keep watching the page after the host replaces the body element ([#292](https://github.com/Miragon/diagit/issues/292)) ([70aab3b](https://github.com/Miragon/diagit/commit/70aab3b05ed51c1ba5afa2640dcde49be3b5890b)), closes [#286](https://github.com/Miragon/diagit/issues/286)
+* load only the renderer of the opened notation on blob pages ([#282](https://github.com/Miragon/diagit/issues/282)) ([109af24](https://github.com/Miragon/diagit/commit/109af24b9d202b82431ebf753078e01e2bc5941e)), closes [#281](https://github.com/Miragon/diagit/issues/281)
+* restore the vendored brand files that prettier reformatted ([#284](https://github.com/Miragon/diagit/issues/284)) ([c69eb54](https://github.com/Miragon/diagit/commit/c69eb54a503f7a217726089dbe4406a72a3e39d1))
+
 ## [0.12.0](https://github.com/Miragon/diagit/compare/v0.11.1...v0.12.0) (2026-11-27)
 
 
