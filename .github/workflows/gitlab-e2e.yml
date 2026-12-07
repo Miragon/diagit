@@ -1,0 +1,94 @@
+name: GitLab e2e (self-managed)
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      image-tag:
+        description: GitLab CE image tag, to reproduce a failure against a pinned version
+        default: latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitlab-e2e
+  cancel-in-progress: false
+
+jobs:
+  gitlab:
+    name: Panels on self-managed GitLab
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      screenshots-url: ${{ steps.screenshots.outputs.artifact-url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build extension (E2E mode)
+        run: npm run e2e:build -w @diagit/extension
+
+      - name: GitLab e2e (Chrome)
+        run: npm run test:e2e:gitlab -w @diagit/extension
+        env:
+          GITLAB_IMAGE_TAG: ${{ inputs.image-tag || 'latest' }}
+          WDIO_BROWSERS: chrome
+          WDIO_SCREENSHOTS: '1'
+
+      - name: Upload screenshots
+        id: screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitlab-e2e-screenshots
+          path: packages/extension/.output/e2e-screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload GitLab log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitlab-e2e-log
+          path: packages/extension/.output/gitlab-e2e/gitlab.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  report-failure:
+    name: Report failure in an issue
+    needs: gitlab
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment on the GitLab e2e issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SCREENSHOTS_URL: ${{ needs.gitlab.outputs.screenshots-url }}
+        run: |
+          report="The scheduled GitLab e2e run failed.
+
+          - Run: $RUN_URL
+          - Screenshots: ${SCREENSHOTS_URL:-none uploaded}"
+          open_issue=$(gh issue list --label gitlab-e2e --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open_issue" ]; then
+            gh issue comment "$open_issue" --body "$report"
+          else
+            gh label create gitlab-e2e --color d93f0b --description 'Failed run of the self-managed GitLab e2e' --force
+            gh issue create --title 'Self-managed GitLab e2e failed' --label gitlab-e2e --body "$report
+
+          The run starts the latest GitLab CE in a container and loads the extension against it. A failure usually means GitLab changed its DOM or API: update \`packages/extension/src/git-hosts/gitlab/gitlabSelectors.ts\`, or rerun the workflow manually with an older \`image-tag\` to pin the version, then close this issue. Further failures are added as comments while it is open."
+          fi
