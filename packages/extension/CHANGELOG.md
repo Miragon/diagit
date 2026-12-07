@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/Miragon/diagit/compare/v0.13.0...v0.14.0) (2026-12-07)
+
+
+### Features
+
+* show element template icons in the BPMN viewer and diff ([#308](https://github.com/Miragon/diagit/issues/308)) ([86e3dd7](https://github.com/Miragon/diagit/commit/86e3dd72d5623d0b5085fa7c5153d7dfe11e4741))
+
 ## [0.13.0](https://github.com/Miragon/diagit/compare/v0.12.0...v0.13.0) (2026-12-05)
 
 
