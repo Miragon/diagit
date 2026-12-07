@@ -29,6 +29,7 @@
     "test:e2e:container": "./e2e/container/run.sh"
   },
   "dependencies": {
+    "@bpmn-io/element-template-icon-renderer": "1.0.1",
     "@diagit/bpmn-diff": "*",
     "@excalidraw/utils": "0.1.8",
     "@miragon/context-maps-renderer": "0.10.1",

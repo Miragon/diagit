@@ -1,3 +1,4 @@
+import elementTemplateIconRendererModule from '@bpmn-io/element-template-icon-renderer'
 import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer'
 import transactionBoundariesModule from 'camunda-transaction-boundaries/lib/index.js'
 import { detectHostTheme, diagramColors } from '../../platform/utils/hostTheme'
@@ -20,7 +21,7 @@ export class BpmnViewer implements DiffableViewer {
       container: canvas,
       bpmnRenderer: { defaultStrokeColor: stroke, defaultFillColor: fill },
       zoomScroll: { enabled: false },
-      additionalModules: [transactionBoundariesModule],
+      additionalModules: [transactionBoundariesModule, elementTemplateIconRendererModule],
       moddleExtensions: { camunda: camundaModdleFor(xml) },
     })
     viewer.on('import.parse.complete', ({ error, definitions }) => {

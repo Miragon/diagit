@@ -37,6 +37,17 @@ describe('BpmnViewer', () => {
     viewer.destroy()
   })
 
+  it.each(['StartEvent_1', 'Task_1', 'SubProcess_1'])(
+    'draws the element template icon of %s in a Camunda 8 model',
+    async (id) => {
+      const container = canvas()
+      const viewer = await BpmnViewer.create(container, e2eModel('c8-element-templates.bpmn'))
+
+      expect(container.querySelector(`[data-element-id="${id}"] image`)).not.toBeNull()
+      viewer.destroy()
+    },
+  )
+
   it('rejects a model without diagram interchange as having no layout', async () => {
     const err = await rejectionOf(e2eModel('no-di.bpmn'))
 
