@@ -2,6 +2,7 @@ import { miragonDocs } from '@miragon/docs-starter'
 
 export default miragonDocs({
   repo: 'Miragon/diagit',
+  siteUrl: 'https://miragon.github.io',
   title: 'Miragon Diagit',
   description:
     'A browser extension that renders diagram models inline on GitLab and GitHub and shows a visual before/after diff in merge and pull requests.',
