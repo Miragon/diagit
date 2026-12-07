@@ -31,3 +31,8 @@ declare module 'camunda-transaction-boundaries/lib/index.js' {
   const transactionBoundariesModule: Record<string, unknown>
   export default transactionBoundariesModule
 }
+
+declare module '@bpmn-io/element-template-icon-renderer' {
+  const elementTemplateIconRendererModule: Record<string, unknown>
+  export default elementTemplateIconRendererModule
+}
