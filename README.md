@@ -72,9 +72,9 @@ Diagit collects no data and has no server. See [PRIVACY.md](PRIVACY.md).
 
 ## Credits
 
-- [bpmn-js](https://github.com/bpmn-io/bpmn-js) and [dmn-js](https://github.com/bpmn-io/dmn-js) by [bpmn.io](https://bpmn.io)
-- The renderers of the [Miragon modelers](https://github.com/Miragon/modeler-suite) for the other notations
-- [Excalidraw](https://github.com/excalidraw/excalidraw)'s export code
+Built and maintained by [Miragon](https://miragon.io/), a consultancy for process automation and software architecture. It builds on [bpmn-js](https://github.com/bpmn-io/bpmn-js) and [dmn-js](https://github.com/bpmn-io/dmn-js) by [bpmn.io](https://bpmn.io/), the renderers of the [Miragon modelers](https://github.com/Miragon/modeler-suite) for the other notations, and the export code of [Excalidraw](https://github.com/excalidraw/excalidraw).
+
+Looking for more? See [our other tools](https://miragon.io/tools/).
 
 ## License
 
