@@ -66,6 +66,10 @@ The full walk-through is in [Getting started](https://miragon.github.io/diagit/g
 
 Contributions are welcome. Building from source, tests and conventions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Sponsor
+
+We keep Diagit open source and maintain it between client projects. If it saves you time in reviews, we'd appreciate it if you give it a star on GitHub or [sponsor it](https://github.com/sponsors/Miragon).
+
 ## Privacy
 
 Diagit collects no data and has no server. See [PRIVACY.md](PRIVACY.md).
