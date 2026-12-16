@@ -159,6 +159,10 @@
   background: var(--border);
 }
 
+.diagit-zoom-divider:has(+ [hidden]) {
+  display: none;
+}
+
 .diagit-canvas {
   position: relative;
   height: clamp(360px, 70vh, 600px);

@@ -167,6 +167,33 @@ describe('DiffPanel', () => {
       expect(zoomButton(container, 'Reset zoom').textContent).toBe('96%')
     })
 
+    it('hides the change colours of both versions and shows them again', async () => {
+      const { container } = await diffShowingBothVersions()
+      const root = container.querySelector<HTMLElement>('.diagit-diff-root')!
+
+      const toggle = zoomButton(container, 'Show change colours')
+      expect(toggle.getAttribute('aria-pressed')).toBe('true')
+
+      toggle.click()
+
+      expect(root.dataset.diffMarkers).toBe('hidden')
+      expect(toggle.getAttribute('aria-pressed')).toBe('false')
+      expect(toggle.title).toBe('Show change colours')
+      toggle.click()
+      expect(root.dataset.diffMarkers).toBe('shown')
+      expect(toggle.title).toBe('Hide change colours')
+    })
+
+    it('offers the change colours on Diff only, since Plain has none', async () => {
+      const { container } = await diffShowingBothVersions()
+
+      expect(zoomButton(container, 'Show change colours').hidden).toBe(false)
+      buttonNamed(container, 'Plain').click()
+      expect(zoomButton(container, 'Show change colours').hidden).toBe(true)
+      buttonNamed(container, 'Diff').click()
+      expect(zoomButton(container, 'Show change colours').hidden).toBe(false)
+    })
+
     it('resets both versions to 100%', async () => {
       const { container, oldViewer, newViewer } = await diffShowingBothVersions()
       zoomButton(container, 'Zoom in').click()
@@ -785,6 +812,23 @@ describe('DiffPanel', () => {
     expect(position(container)).toBe('3 changes')
     buttonLabelled(container, 'Previous change').click()
     expect(position(container)).toBe('3 of 3')
+  })
+
+  it('keeps the change colours hidden while stepping through the changes', async () => {
+    const container = mount(
+      new FakeDiffer({ added: ['A'], removed: ['R'], changed: [], moved: [] }, ['A', 'R']),
+      async () => '<old/>',
+      async () => '<new/>',
+    )
+    await vi.waitFor(() => expect(position(container)).toBe('2 changes'))
+    buttonLabelled(container, 'Show change colours').click()
+
+    buttonLabelled(container, 'Next change').click()
+    buttonNamed(container, 'Show all').click()
+
+    expect(container.querySelector<HTMLElement>('.diagit-diff-root')!.dataset.diffMarkers).toBe(
+      'hidden',
+    )
   })
 
   it('counts a single change in the singular', async () => {

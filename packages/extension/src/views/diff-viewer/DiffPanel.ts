@@ -11,6 +11,7 @@ import { ZoomControls, type Zoomable } from '../../platform/ui/ZoomControls'
 import { AutoFit } from '../../platform/ui/AutoFit'
 import { WHOLE_FILE, type CodeDescription, type CodeFold } from '../../platform/ui/CodeFold'
 import { ChangeCode } from './ChangeCode'
+import { DiffMarkersToggle } from './DiffMarkersToggle'
 import { ChangeControls } from './ChangeControls'
 import { ChangeNavigator } from './ChangeNavigator'
 import { DiffNotices } from './DiffNotices'
@@ -83,6 +84,7 @@ export class DiffPanel implements PanelHandle, Zoomable {
     this.toolbar,
     this.diagramArea,
   ])
+  private readonly diffMarkersToggle = new DiffMarkersToggle(this.root)
   private modelView: ModelView
   private comparison: DiagramComparison | null = null
   private stopFollowingCode: (() => void) | null = null
@@ -113,6 +115,7 @@ export class DiffPanel implements PanelHandle, Zoomable {
     } else {
       this.zoomControls.allowExpanding(this.root)
     }
+    this.zoomControls.addControl(this.diffMarkersToggle.element)
     this.zoomControls.leaveRoomForBpmnIoLogo(options.differ.showsBpmnIoLogo)
     const largerView = this.zoomControls.largerView
     if (largerView) {
@@ -212,6 +215,7 @@ export class DiffPanel implements PanelHandle, Zoomable {
     this.diffGrid.style.display = isDiff ? '' : 'none'
     this.plainGrid.style.display = isDiff ? 'none' : ''
     this.changeControls.element.style.display = isDiff ? '' : 'none'
+    this.diffMarkersToggle.element.hidden = !isDiff
     this.diffButton.setAttribute('aria-pressed', String(isDiff))
     this.plainButton.setAttribute('aria-pressed', String(!isDiff))
     if (isDiff) {

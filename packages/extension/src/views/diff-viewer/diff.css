@@ -242,6 +242,13 @@
   border-color: var(--cd-ui-linie);
 }
 
+/* With the change colours hidden, the legend keeps its counts but drops the colours. */
+.diagit-diff-root[data-diff-markers='hidden'] .diagit-swatch {
+  border-style: dashed;
+  border-color: var(--fg-muted);
+  background: transparent;
+}
+
 .diagit-diff-total {
   color: var(--fg-muted);
   white-space: nowrap;
@@ -305,11 +312,16 @@
   --marker-stroke-width: 3px;
 }
 
-/* Element markers */
-.djs-element.diagit-diff-added .djs-visual > :nth-child(1),
-.djs-element.diagit-diff-removed .djs-visual > :nth-child(1),
-.djs-element.diagit-diff-changed .djs-visual > :nth-child(1),
-.djs-element.diagit-diff-moved .djs-visual > :nth-child(1) {
+/* Element markers, unless the reviewer hid the change colours in the zoom bar. */
+.diagit-diff-root:not([data-diff-markers='hidden'])
+  .djs-element:is(
+    .diagit-diff-added,
+    .diagit-diff-removed,
+    .diagit-diff-changed,
+    .diagit-diff-moved
+  )
+  .djs-visual
+  > :nth-child(1) {
   stroke: var(--marker-stroke) !important;
   fill: var(--marker-fill) !important;
 }
@@ -317,23 +329,31 @@
 /* Connections (sequence flows) have no fill. An added or moved flow would be
    a green or amber line below 3:1 on white, so in light mode it stays black and
    is told apart by width (added) or dashes (moved). */
-.djs-connection.diagit-diff-added .djs-visual > :nth-child(1),
-.djs-connection.diagit-diff-removed .djs-visual > :nth-child(1),
-.djs-connection.diagit-diff-changed .djs-visual > :nth-child(1),
-.djs-connection.diagit-diff-moved .djs-visual > :nth-child(1) {
+.diagit-diff-root:not([data-diff-markers='hidden'])
+  .djs-connection:is(
+    .diagit-diff-added,
+    .diagit-diff-removed,
+    .diagit-diff-changed,
+    .diagit-diff-moved
+  )
+  .djs-visual
+  > :nth-child(1) {
   stroke: var(--marker-stroke) !important;
   stroke-width: var(--marker-stroke-width, 3px) !important;
   fill: none !important;
 }
 
-.djs-connection.diagit-diff-moved .djs-visual > :nth-child(1) {
+.diagit-diff-root:not([data-diff-markers='hidden'])
+  .djs-connection.diagit-diff-moved
+  .djs-visual
+  > :nth-child(1) {
   stroke-dasharray: 6 4 !important;
 }
 
-.djs-shape.diagit-diff-added .djs-visual > :nth-child(1),
-.djs-shape.diagit-diff-removed .djs-visual > :nth-child(1),
-.djs-shape.diagit-diff-changed .djs-visual > :nth-child(1),
-.djs-shape.diagit-diff-moved .djs-visual > :nth-child(1) {
+.diagit-diff-root:not([data-diff-markers='hidden'])
+  .djs-shape:is(.diagit-diff-added, .diagit-diff-removed, .diagit-diff-changed, .diagit-diff-moved)
+  .djs-visual
+  > :nth-child(1) {
   stroke-width: var(--marker-stroke-width, 2px) !important;
 }
 
