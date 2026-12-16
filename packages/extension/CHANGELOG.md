@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/Miragon/diagit/compare/v0.14.0...v0.15.0) (2026-12-16)
+
+
+### Features
+
+* **extension:** hide the change colours from the diff zoom bar ([#321](https://github.com/Miragon/diagit/issues/321)) ([81255ce](https://github.com/Miragon/diagit/commit/81255ce3ed84bbcdb721752faea216113638eb94))
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-minor-patch group with 7 updates ([#315](https://github.com/Miragon/diagit/issues/315)) ([1a2428a](https://github.com/Miragon/diagit/commit/1a2428afd09b5d1be7227b2ce4b27cfdb5ec7d2c))
+
 ## [0.14.0](https://github.com/Miragon/diagit/compare/v0.13.0...v0.14.0) (2026-12-07)
 
 
