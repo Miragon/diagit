@@ -107,6 +107,11 @@ export class ZoomControls {
     this.renderViewButtons()
   }
 
+  /** Adds a control of the panel after the zoom and view buttons, set apart by a divider. */
+  addControl(control: HTMLElement): void {
+    this.element.append(h('span', { class: 'diagit-zoom-divider', 'aria-hidden': 'true' }), control)
+  }
+
   get isEnlarged(): boolean {
     return this.view !== 'inline'
   }
