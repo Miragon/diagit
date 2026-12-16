@@ -171,27 +171,27 @@ describe('DiffPanel', () => {
       const { container } = await diffShowingBothVersions()
       const root = container.querySelector<HTMLElement>('.diagit-diff-root')!
 
-      const toggle = zoomButton(container, 'Change colours')
+      const toggle = zoomButton(container, 'Show change colours')
       expect(toggle.getAttribute('aria-pressed')).toBe('true')
 
       toggle.click()
 
-      expect(root.dataset.changeColours).toBe('hidden')
+      expect(root.dataset.diffMarkers).toBe('hidden')
       expect(toggle.getAttribute('aria-pressed')).toBe('false')
       expect(toggle.title).toBe('Show change colours')
       toggle.click()
-      expect(root.dataset.changeColours).toBe('shown')
+      expect(root.dataset.diffMarkers).toBe('shown')
       expect(toggle.title).toBe('Hide change colours')
     })
 
     it('offers the change colours on Diff only, since Plain has none', async () => {
       const { container } = await diffShowingBothVersions()
 
-      expect(zoomButton(container, 'Change colours').hidden).toBe(false)
+      expect(zoomButton(container, 'Show change colours').hidden).toBe(false)
       buttonNamed(container, 'Plain').click()
-      expect(zoomButton(container, 'Change colours').hidden).toBe(true)
+      expect(zoomButton(container, 'Show change colours').hidden).toBe(true)
       buttonNamed(container, 'Diff').click()
-      expect(zoomButton(container, 'Change colours').hidden).toBe(false)
+      expect(zoomButton(container, 'Show change colours').hidden).toBe(false)
     })
 
     it('resets both versions to 100%', async () => {
@@ -821,12 +821,12 @@ describe('DiffPanel', () => {
       async () => '<new/>',
     )
     await vi.waitFor(() => expect(position(container)).toBe('2 changes'))
-    buttonLabelled(container, 'Change colours').click()
+    buttonLabelled(container, 'Show change colours').click()
 
     buttonLabelled(container, 'Next change').click()
     buttonNamed(container, 'Show all').click()
 
-    expect(container.querySelector<HTMLElement>('.diagit-diff-root')!.dataset.changeColours).toBe(
+    expect(container.querySelector<HTMLElement>('.diagit-diff-root')!.dataset.diffMarkers).toBe(
       'hidden',
     )
   })

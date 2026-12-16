@@ -243,7 +243,7 @@
 }
 
 /* With the change colours hidden, the legend keeps its counts but drops the colours. */
-.diagit-diff-root[data-change-colours='hidden'] .diagit-swatch {
+.diagit-diff-root[data-diff-markers='hidden'] .diagit-swatch {
   border-style: dashed;
   border-color: var(--fg-muted);
   background: transparent;
@@ -313,7 +313,7 @@
 }
 
 /* Element markers, unless the reviewer hid the change colours in the zoom bar. */
-.diagit-diff-root:not([data-change-colours='hidden'])
+.diagit-diff-root:not([data-diff-markers='hidden'])
   .djs-element:is(
     .diagit-diff-added,
     .diagit-diff-removed,
@@ -329,7 +329,7 @@
 /* Connections (sequence flows) have no fill. An added or moved flow would be
    a green or amber line below 3:1 on white, so in light mode it stays black and
    is told apart by width (added) or dashes (moved). */
-.diagit-diff-root:not([data-change-colours='hidden'])
+.diagit-diff-root:not([data-diff-markers='hidden'])
   .djs-connection:is(
     .diagit-diff-added,
     .diagit-diff-removed,
@@ -343,14 +343,14 @@
   fill: none !important;
 }
 
-.diagit-diff-root:not([data-change-colours='hidden'])
+.diagit-diff-root:not([data-diff-markers='hidden'])
   .djs-connection.diagit-diff-moved
   .djs-visual
   > :nth-child(1) {
   stroke-dasharray: 6 4 !important;
 }
 
-.diagit-diff-root:not([data-change-colours='hidden'])
+.diagit-diff-root:not([data-diff-markers='hidden'])
   .djs-shape:is(.diagit-diff-added, .diagit-diff-removed, .diagit-diff-changed, .diagit-diff-moved)
   .djs-visual
   > :nth-child(1) {
