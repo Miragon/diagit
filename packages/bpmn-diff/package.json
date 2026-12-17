@@ -25,8 +25,8 @@
     "camunda-bpmn-moddle": "8.0.2"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "dependency-cruiser": "18.9.0",
+    "@types/node": "26.6.12",
+    "dependency-cruiser": "18.9.1",
     "vitest": "5.1.2"
   }
 }
