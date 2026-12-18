@@ -52,22 +52,23 @@
   white-space: pre-wrap;
 }
 
-/* Screenshots of a surface (modeler, IDE): a card that follows the mode, the shot keeps its own colours. */
+/* Screenshots of a page: a browser window (docs/shots/window.mjs) on a card that follows the
+   mode. The PNG carries the window's shadow and the room around it, so the card has no padding
+   of its own at the sides. */
 .vp-doc .shot {
   margin: 24px 0;
-  padding: 12px;
+  padding: 8px 8px 16px;
   border: 1px solid var(--cd-ui-linie);
   border-radius: 12px;
-  background: var(--cd-ui-flaeche);
+  background: var(--cd-ui-abschnitt);
   text-align: center;
 }
 .vp-doc .shot img {
   display: inline-block;
   max-width: 100%;
-  border-radius: 6px;
 }
 .vp-doc .shot figcaption {
-  margin-top: 10px;
+  margin-top: 0;
   font-size: 14px;
   line-height: 20px;
   color: var(--cd-ui-text-leise);

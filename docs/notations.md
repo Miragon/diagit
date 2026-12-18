@@ -59,7 +59,7 @@ Each picture is the test file of that notation in Diagit's viewer.
 Diagit has its own viewer page for files that are not in a repository. Drop a file on it or press **Open file…**. The file is read in the browser and never leaves your machine.
 
 <figure class="shot">
-  <img src="/shots/standalone-viewer.png" alt="Diagit's Diagram Viewer page with an Event Storming board opened from disk and an Open file button at the top right" />
+  <img src="/shots/standalone-viewer.png" alt="Diagit's Diagram Viewer page with an Event Storming board opened from disk and Open another file at the top right" />
   <figcaption>Diagit's Diagram Viewer with a local .storm file</figcaption>
 </figure>
 
