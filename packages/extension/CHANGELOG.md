@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/Miragon/diagit/compare/v0.15.0...v0.15.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-minor-patch group with 10 updates ([#324](https://github.com/Miragon/diagit/issues/324)) ([c5214c4](https://github.com/Miragon/diagit/commit/c5214c4cea697cbf1565d4bec6087f3e642cced8))
+
 ## [0.15.0](https://github.com/Miragon/diagit/compare/v0.14.0...v0.15.0) (2026-12-16)
 
 
