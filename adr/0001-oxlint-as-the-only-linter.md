@@ -32,7 +32,7 @@ We lint with Oxlint only (`npm run lint` = `oxlint --deny-warnings`, configured 
 Oxlint honours inline disable comments and cannot be told to ignore them, so a vitest guard
 (`packages/extension/test/guardrails/noLintSuppressions.test.ts`) fails on any of them. An
 exception is written into `.oxlintrc.json`, with a comment that gives the reason. Every configured
-rule has a fixture in `guardrails/fixtures/lint` that must break it
+rule has a fixture in `test/fixtures/lint` that must break it
 (`packages/extension/test/guardrails/lintRulesFire.test.ts`), so a rule that stops firing, after an
 Oxlint update for example, fails the tests.
 

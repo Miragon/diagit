@@ -11,5 +11,5 @@
       "ignoreDependencies": ["@wdio/local-runner"]
     }
   },
-  "ignore": ["docs/**", ".miragon/**", "guardrails/fixtures/**"]
+  "ignore": ["docs/**", ".miragon/**", "test/fixtures/**"]
 }

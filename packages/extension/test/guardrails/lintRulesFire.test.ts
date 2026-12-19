@@ -7,12 +7,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 /**
  * Every lint rule we configured still fires (adr/0001-oxlint-as-the-only-linter.md). Each fixture
- * under guardrails/fixtures/lint plants one violation, at a path that mirrors the repository so the
+ * under test/fixtures/lint plants one violation, at a path that mirrors the repository so the
  * path-based rules apply. The fixtures are linted with the real .oxlintrc.json in a temporary copy,
  * and each must report exactly its rule. The `-allowed` fixtures prove an exception and stay clean.
  */
 const REPOSITORY_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
-const FIXTURES = join(REPOSITORY_ROOT, 'guardrails', 'fixtures', 'lint')
+const FIXTURES = join(REPOSITORY_ROOT, 'test', 'fixtures', 'lint')
 const OXLINT = join(REPOSITORY_ROOT, 'node_modules', '.bin', 'oxlint')
 const TSGOLINT = join(REPOSITORY_ROOT, 'node_modules', '.bin', 'tsgolint')
 

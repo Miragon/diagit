@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   // The only linter (adr/0001-oxlint-as-the-only-linter.md). Every rule here has a fixture under
-  // guardrails/fixtures/lint that must break it (packages/extension/test/guardrails/lintRulesFire.test.ts).
+  // test/fixtures/lint that must break it (packages/extension/test/guardrails/lintRulesFire.test.ts).
   "plugins": ["eslint", "typescript", "oxc", "vitest"],
   "jsPlugins": ["./config/oxlint-plugins/class-first.mjs"],
   "categories": {
@@ -17,7 +17,7 @@
     ".context/**",
     ".miragon/brand-lint/**",
     "docs/.vitepress/cache/**",
-    "guardrails/fixtures/**"
+    "test/fixtures/**"
   ],
   "rules": {
     // The rules of ESLint's and typescript-eslint's `recommended` sets outside `correctness`.

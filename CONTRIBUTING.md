@@ -234,7 +234,7 @@ npm run format     # prettier
   `config/oxlint-plugins/`).
 - Lint rules live in `.oxlintrc.json`. No inline disable comment (a test fails on it); an
   exception goes into `.oxlintrc.json` with its reason. A new rule or exception gets a fixture in
-  `guardrails/fixtures/lint` in the same change (checked by `lintRulesFire.test.ts`).
+  `test/fixtures/lint` in the same change (checked by `lintRulesFire.test.ts`).
 - **Dependencies** are pinned to exact versions. npm installs no version younger than 7 days
   (`min-release-age` in `.npmrc`) and runs a dependency's install script only if `allowScripts` in
   `package.json` names it. Both need npm 12. When `npm ci` stops on a new install script, decide
