@@ -28,9 +28,7 @@ export interface ScriptingApi {
 }
 
 export class ScriptRegistrar {
-  constructor(
-    private readonly scripting: () => ScriptingApi = () => browser.scripting as ScriptingApi,
-  ) {}
+  constructor(private readonly scripting: () => ScriptingApi = () => browser.scripting) {}
 
   async register(origin: string): Promise<void> {
     const ids = await this.registeredScriptIds(origin)

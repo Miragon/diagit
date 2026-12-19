@@ -164,7 +164,7 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
         return send(
           res,
           200,
-          MIME['.json']!,
+          MIME['.json'],
           JSON.stringify({
             base: { sha: pr.baseSha, repo },
             head: { sha: pr.headSha, repo },
@@ -175,7 +175,7 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
         return send(
           res,
           200,
-          MIME['.json']!,
+          MIME['.json'],
           JSON.stringify({ merge_base_commit: { sha: pr.baseSha } }),
         )
       }
@@ -183,7 +183,7 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
         return send(
           res,
           200,
-          MIME['.json']!,
+          MIME['.json'],
           JSON.stringify([{ filename: pr.file, status: pr.fileStatus }]),
         )
       }
@@ -194,7 +194,7 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
       return send(
         res,
         200,
-        MIME['.json']!,
+        MIME['.json'],
         JSON.stringify({
           sha: COMMIT.sha,
           parents: [{ sha: COMMIT.parentSha }],
@@ -209,7 +209,7 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
       return send(
         res,
         200,
-        MIME['.json']!,
+        MIME['.json'],
         JSON.stringify({ id: COMMIT.sha, parent_ids: [COMMIT.parentSha] }),
       )
     }
@@ -217,12 +217,12 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
       return send(
         res,
         200,
-        MIME['.json']!,
+        MIME['.json'],
         JSON.stringify([{ old_path: GITLAB_COMMIT.file, new_path: GITLAB_COMMIT.file }]),
       )
     }
     if (path === `${GITLAB_COMMIT.projectApi}/repository/files/${GITLAB_COMMIT.file}/raw`) {
-      return send(res, 200, MIME['.bpmn']!, rawDiagram(path))
+      return send(res, 200, MIME['.bpmn'], rawDiagram(path))
     }
 
     if (path === RAW_LATENCY_SETTING) {
@@ -240,7 +240,7 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
     if (path.includes('/raw/')) {
       const respond =
         rawStatus === 200
-          ? () => send(res, 200, MIME[extname(path)] ?? MIME['.bpmn']!, rawDiagram(path))
+          ? () => send(res, 200, MIME[extname(path)] ?? MIME['.bpmn'], rawDiagram(path))
           : () => send(res, rawStatus, 'text/plain', `status ${rawStatus}`)
       setTimeout(respond, rawLatencyMs)
       return
@@ -248,7 +248,7 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
 
     // GitHub-shaped host pages.
     if (path === REPO_HOME) {
-      return send(res, 200, MIME['.html']!, readFileSync(join(hostDom, 'repo-home.html')))
+      return send(res, 200, MIME['.html'], readFileSync(join(hostDom, 'repo-home.html')))
     }
     if (path.includes('/blob/')) {
       const page = path.startsWith(UNKNOWN_LAYOUT_REPO_SEGMENT)
@@ -256,19 +256,19 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
         : path.startsWith(LATE_CODE_REPO_SEGMENT)
           ? 'blob-late-code.html'
           : 'blob.html'
-      return send(res, 200, MIME['.html']!, readFileSync(join(hostDom, page)))
+      return send(res, 200, MIME['.html'], readFileSync(join(hostDom, page)))
     }
     if (path.includes('/pull/')) {
       const page = path.startsWith(UNKNOWN_LAYOUT_REPO_SEGMENT)
         ? 'pr-unknown-layout.html'
         : 'pr.html'
-      return send(res, 200, MIME['.html']!, readFileSync(join(hostDom, page)))
+      return send(res, 200, MIME['.html'], readFileSync(join(hostDom, page)))
     }
     if (path === GITLAB_COMMIT.page) {
-      return send(res, 200, MIME['.html']!, readFileSync(join(hostDom, 'gitlab-commit.html')))
+      return send(res, 200, MIME['.html'], readFileSync(join(hostDom, 'gitlab-commit.html')))
     }
     if (path.includes('/commit/')) {
-      return send(res, 200, MIME['.html']!, readFileSync(join(hostDom, 'commit.html')))
+      return send(res, 200, MIME['.html'], readFileSync(join(hostDom, 'commit.html')))
     }
 
     // Everything else: the built extension's own pages/assets (viewer.html, …).

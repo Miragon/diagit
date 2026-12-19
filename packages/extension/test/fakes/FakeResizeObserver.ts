@@ -29,6 +29,6 @@ export class FakeResizeObserver {
   }
 
   resize(): void {
-    this.callback([], this as unknown as ResizeObserver)
+    this.callback([], this)
   }
 }

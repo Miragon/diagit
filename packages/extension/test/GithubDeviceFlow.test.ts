@@ -125,7 +125,7 @@ describe('GithubDeviceFlow.refresh', () => {
   })
 
   it('reports an HTTP failure of the token endpoint as a transport error', async () => {
-    const fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 } as Response)
+    const fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 })
     const refresh = new GithubDeviceFlow(fetch).refresh('ghr_old')
     await expect(refresh).rejects.toBeInstanceOf(FetchError)
     await expect(refresh).rejects.not.toBeInstanceOf(DeviceFlowError)

@@ -22,9 +22,10 @@ export interface ChangedFile extends DiffPanelSlot {
   isLinkedFrom(hash: string): boolean
 }
 
+// Properties, not methods: the loaders are passed on without their object.
 export interface DiffLoaders {
-  loadOld(): Promise<string | null>
-  loadNew(): Promise<string | null>
+  readonly loadOld: () => Promise<string | null>
+  readonly loadNew: () => Promise<string | null>
   hasNoOldVersion?: boolean
 }
 

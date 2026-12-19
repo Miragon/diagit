@@ -36,7 +36,7 @@ export class HostAccess {
     private readonly store: SelfHostedHostStore,
     private readonly registrar: ScriptRegistrar,
     private readonly hosts: HostCatalog,
-    private readonly browserApi: () => BrowserAccessApi = () => browser as BrowserAccessApi,
+    private readonly browserApi: () => BrowserAccessApi = () => browser,
   ) {}
 
   list(): Promise<SelfHostedHost[]> {

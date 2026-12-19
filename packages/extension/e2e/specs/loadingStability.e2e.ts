@@ -55,7 +55,7 @@ async function p75Of(metric: string, sample: () => Promise<number>): Promise<num
     samples.push(await sample())
   }
   const sorted = [...samples].sort((a, b) => a - b)
-  const p75 = sorted[Math.ceil(sorted.length * 0.75) - 1]!
+  const p75 = sorted[Math.ceil(sorted.length * 0.75) - 1]
   console.log(`[loading] ${metric}: p75 ${p75} ms of ${samples.join(', ')}`)
   return p75
 }

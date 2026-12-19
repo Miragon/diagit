@@ -26,10 +26,11 @@ export class StarPrompt {
 
   start(): void {
     const diagramViews = new DiagramViewsLocalStorage(this.store)
-    const stopWatchingViews = diagramViews.onChange((views) =>
-      this.onDiagramViews(views).catch((err) =>
-        console.error('[diagit] could not show the star prompt', err),
-      ),
+    const stopWatchingViews = diagramViews.onChange(
+      (views) =>
+        void this.onDiagramViews(views).catch((err) =>
+          console.error('[diagit] could not show the star prompt', err),
+        ),
     )
     const stopWatchingDismissal = this.store.onChange(DISMISSED_AT_KEY, () => this.hide())
     this.page.onInvalidated(() => {

@@ -55,7 +55,7 @@ describe('GithubAccessSection', () => {
   })
 
   it('shows a notice row with a report link when the authorisation cannot start', async () => {
-    const fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 } as Response)
+    const fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 })
     const card = await mountedSection(emptyStore(), fetch)
 
     connectButton()!.click()
@@ -111,7 +111,7 @@ describe('GithubAccessSection', () => {
           interval: 0,
         }),
       )
-      .mockResolvedValueOnce({ ok: false, status: 502 } as Response)
+      .mockResolvedValueOnce({ ok: false, status: 502 })
     const card = await mountedSection(emptyStore(), fetch)
 
     connectButton()!.click()

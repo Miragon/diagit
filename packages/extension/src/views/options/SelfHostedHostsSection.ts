@@ -17,7 +17,7 @@ export class SelfHostedHostsSection {
     class: 'input',
     placeholder: 'https://gitlab.example.com',
     'aria-label': 'Instance URL',
-  }) as HTMLInputElement
+  })
   private readonly addButton = h('button', {
     class: 'btn btn-large btn-primary',
     type: 'button',
@@ -41,7 +41,7 @@ export class SelfHostedHostsSection {
     )
     this.addButton.addEventListener('click', () => void this.add())
     this.originInput.addEventListener('keydown', (event) => {
-      if ((event as KeyboardEvent).key === 'Enter') {
+      if (event.key === 'Enter') {
         void this.add()
       }
     })

@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 const REPOSITORY_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 const FIXTURES = join(REPOSITORY_ROOT, 'guardrails', 'fixtures', 'lint')
 const OXLINT = join(REPOSITORY_ROOT, 'node_modules', '.bin', 'oxlint')
+const TSGOLINT = join(REPOSITORY_ROOT, 'node_modules', '.bin', 'tsgolint')
 
 interface Diagnostic {
   readonly code: string
@@ -39,6 +40,10 @@ const EXPECTED_RULE_BY_FIXTURE: Readonly<Record<string, string>> = {
   'packages/bpmn-diff/src/top-level-function.ts': 'class-first(no-top-level-functions)',
   'packages/bpmn-diff/src/top-level-arrow.ts': 'class-first(no-top-level-functions)',
   'packages/extension/entrypoints/top-level-function.ts': 'class-first(no-top-level-functions)',
+  'misc/no-floating-promises.ts': 'typescript(no-floating-promises)',
+  'misc/no-misused-promises.ts': 'typescript(no-misused-promises)',
+  'misc/no-unnecessary-type-assertion.ts': 'typescript(no-unnecessary-type-assertion)',
+  'misc/unbound-method.ts': 'typescript(unbound-method)',
   'packages/bpmn-diff/src/limits/complexity.ts': 'eslint(complexity)',
   'packages/bpmn-diff/src/limits/max-depth.ts': 'eslint(max-depth)',
   'packages/bpmn-diff/src/limits/max-params.ts': 'eslint(max-params)',
@@ -53,9 +58,10 @@ function lintFixtures(): Diagnostic[] {
   cpSync(FIXTURES, workDir, { recursive: true })
   cpSync(join(REPOSITORY_ROOT, '.oxlintrc.json'), join(workDir, '.oxlintrc.json'))
   cpSync(join(REPOSITORY_ROOT, 'config'), join(workDir, 'config'), { recursive: true })
-  const run = spawnSync(OXLINT, ['-c', '.oxlintrc.json', '--format', 'json', '.'], {
+  const run = spawnSync(OXLINT, ['-c', '.oxlintrc.json', '--type-aware', '--format', 'json', '.'], {
     cwd: workDir,
     encoding: 'utf8',
+    env: { ...process.env, OXLINT_TSGOLINT_PATH: TSGOLINT },
   })
   return (JSON.parse(run.stdout) as { diagnostics: Diagnostic[] }).diagnostics
 }

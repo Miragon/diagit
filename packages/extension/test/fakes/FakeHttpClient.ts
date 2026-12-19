@@ -1,6 +1,7 @@
 import { FetchError, type HttpClient } from '../../src/platform/messaging/HttpClient'
 
-type Response = unknown | Error
+// A response body, or an Error that the request throws.
+type Response = unknown
 
 export class FakeHttpClient implements HttpClient {
   readonly requests: string[] = []
