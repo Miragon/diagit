@@ -36,7 +36,6 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
 
-      # .npmrc needs npm 12 for min-release-age and strict-allow-scripts.
       - run: npm install -g npm@12.2.3
 
       - run: npm ci

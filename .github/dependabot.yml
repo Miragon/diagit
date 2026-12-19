@@ -1,10 +1,6 @@
 version: 2
 updates:
   # npm — minor + patch grouped into one PR; each major lands individually
-  # The cooldown matches `min-release-age=7` in .npmrc, so npm accepts what Dependabot proposes.
-  # Security updates skip the cooldown, so npm may refuse a fix younger than 7 days. A fix that
-  # cannot wait is installed by hand with
-  # `npm install <pkg>@<version> --min-release-age=0`.
   - package-ecosystem: npm
     directory: /
     schedule:
