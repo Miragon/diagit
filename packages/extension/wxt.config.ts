@@ -59,8 +59,8 @@ export default defineConfig({
           if (!EXCALIDRAW_BUNDLE.test(id)) {
             return null
           }
-          const stripped = code.replace(EMBEDDED_BASE64_ASSET, '')
-          const withoutWidgets = stripped.replace(THIRD_PARTY_WIDGET_SCRIPT, '')
+          const stripped = code.replaceAll(EMBEDDED_BASE64_ASSET, '')
+          const withoutWidgets = stripped.replaceAll(THIRD_PARTY_WIDGET_SCRIPT, '')
           if (
             stripped.length === code.length ||
             withoutWidgets.length === stripped.length ||
@@ -81,9 +81,9 @@ export default defineConfig({
         generateBundle(_options: unknown, bundle: Record<string, { type: string; code?: string }>) {
           for (const file of Object.values(bundle)) {
             if (file.type === 'chunk' && file.code) {
-              file.code = file.code.replace(
+              file.code = file.code.replaceAll(
                 /[\uFDD0-\uFDEF\uFFFE\uFFFF]/g,
-                (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'),
+                (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
               )
             }
           }

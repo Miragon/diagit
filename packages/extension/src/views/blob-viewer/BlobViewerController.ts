@@ -180,7 +180,7 @@ export class BlobViewerController {
   }
 
   private isOutOfSync(): boolean {
-    return this.currentNotation() !== null ? !this.isCurrent() : this.mountedPath !== null
+    return this.currentNotation() === null ? this.mountedPath !== null : !this.isCurrent()
   }
 
   private teardown(): void {

@@ -81,7 +81,7 @@ export class SelfHostedHostsSection {
   private async refresh(): Promise<void> {
     const hosts = await this.access.list()
     this.count.textContent = hosts.length === 1 ? '1 instance' : `${hosts.length} instances`
-    if (!hosts.length) {
+    if (hosts.length === 0) {
       this.rows.replaceChildren(
         h('div', { class: 'card-row card-empty', text: 'No self-hosted instances added yet.' }),
       )

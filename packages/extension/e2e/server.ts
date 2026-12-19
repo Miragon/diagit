@@ -126,6 +126,13 @@ function serveStatic(path: string, res: import('node:http').ServerResponse): boo
 /** The raw diagram bytes for a `.../raw/...` request, chosen by file extension. */
 const SAMPLE_EXTENSIONS = ['.dmn', '.owm', '.tt', '.storm', '.cm', '.vc.json', '.excalidraw']
 
+function blobPageFor(path: string): string {
+  if (path.startsWith(UNKNOWN_LAYOUT_REPO_SEGMENT)) {
+    return 'blob-unknown-layout.html'
+  }
+  return path.startsWith(LATE_CODE_REPO_SEGMENT) ? 'blob-late-code.html' : 'blob.html'
+}
+
 function rawDiagram(path: string): Buffer {
   const refFixture = Object.entries(FIXTURE_BY_REF).find(([ref]) => path.includes(`/${ref}/`))
   if (refFixture) {
@@ -251,12 +258,7 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
       return send(res, 200, MIME['.html'], readFileSync(join(hostDom, 'repo-home.html')))
     }
     if (path.includes('/blob/')) {
-      const page = path.startsWith(UNKNOWN_LAYOUT_REPO_SEGMENT)
-        ? 'blob-unknown-layout.html'
-        : path.startsWith(LATE_CODE_REPO_SEGMENT)
-          ? 'blob-late-code.html'
-          : 'blob.html'
-      return send(res, 200, MIME['.html'], readFileSync(join(hostDom, page)))
+      return send(res, 200, MIME['.html'], readFileSync(join(hostDom, blobPageFor(path))))
     }
     if (path.includes('/pull/')) {
       const page = path.startsWith(UNKNOWN_LAYOUT_REPO_SEGMENT)

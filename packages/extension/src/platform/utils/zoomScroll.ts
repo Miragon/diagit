@@ -13,6 +13,6 @@ export function toggleZoomScroll(
   try {
     diagram?.get<ZoomScroll>('zoomScroll').toggle(active)
   } catch {
-    return
+    // A diagram without the zoomScroll service has nothing to toggle.
   }
 }

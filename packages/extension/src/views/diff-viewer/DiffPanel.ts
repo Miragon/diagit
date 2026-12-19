@@ -1,6 +1,10 @@
-import type { DiagramComparison, DiagramDiff } from '../../notations/Notation'
+import type {
+  DiagramComparison,
+  DiagramDiff,
+  DiagramDiffer,
+  DiffableViewer,
+} from '../../notations/Notation'
 import type { DiffLoaders } from '../../git-hosts/DiffSource'
-import type { DiagramDiffer, DiffableViewer } from '../../notations/Notation'
 import type { PanelHandle } from '../../platform/page/HostPage'
 import type { ReportContext } from '../../platform/DiagitRepository'
 import { h } from '../../platform/utils/dom'

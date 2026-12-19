@@ -128,7 +128,7 @@ export class BpmnViewer implements DiffableViewer {
     try {
       this.canvas.zoom('fit-viewport')
     } catch {
-      return
+      // A container without a size cannot be fitted.
     }
   }
 }
