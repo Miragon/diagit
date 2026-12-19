@@ -1,0 +1,80 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // The only linter (adr/0001-oxlint-as-the-only-linter.md). Every rule here has a fixture under
+  // guardrails/fixtures/lint that must break it (packages/extension/test/guardrails/lintRulesFire.test.ts).
+  "plugins": ["eslint", "typescript", "oxc"],
+  "jsPlugins": ["./config/oxlint-plugins/class-first.mjs"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.output/**",
+    "**/.wxt/**",
+    "**/coverage/**",
+    "**/playwright-report/**",
+    "**/test-results/**",
+    ".context/**",
+    ".miragon/brand-lint/**",
+    "docs/.vitepress/cache/**",
+    "guardrails/fixtures/**"
+  ],
+  "rules": {
+    // The rules of ESLint's and typescript-eslint's `recommended` sets outside `correctness`.
+    // Left out: no-octal (tsc rejects octal literals) and no-useless-assignment (Oxlint nursery).
+    "no-array-constructor": "error",
+    "no-case-declarations": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-prototype-builtins": "error",
+    "no-redeclare": "error",
+    "no-regex-spaces": "error",
+    "no-unexpected-multiline": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "preserve-caught-error": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+    // The bpmn-js / diagram-js / moddle APIs are loosely typed; we lean on structural interfaces
+    // and `any` at the integration boundary.
+    "typescript/no-explicit-any": "off",
+    "typescript/no-non-null-assertion": "off",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "curly": ["error", "all"]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "max-classes-per-file": ["error", 1]
+      }
+    },
+    {
+      // tsc resolves identifiers in TypeScript; plain JavaScript gets no-undef against these globals.
+      "files": ["**/*.{js,mjs,cjs}"],
+      "env": { "browser": true, "node": true },
+      "rules": {
+        "no-undef": "error"
+      }
+    },
+    {
+      // Classes first: behaviour lives in classes, pure helpers in a utils/ folder.
+      "files": ["packages/*/src/**/*.ts", "packages/extension/entrypoints/**/*.ts"],
+      "rules": {
+        "class-first/no-top-level-functions": "error"
+      }
+    },
+    {
+      "files": ["**/utils/**", "**/*.d.ts"],
+      "rules": {
+        "class-first/no-top-level-functions": "off"
+      }
+    }
+  ]
+}

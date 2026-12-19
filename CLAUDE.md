@@ -43,6 +43,15 @@ checksums), run `listing.mjs --check` of the product-shots skill for `.miragon/p
 bump `@miragon/docs-starter` in `docs/` if a new docs kit is out, then build, test and look at the views in
 light and dark.
 
+## Lint
+
+Oxlint is the only linter (`npm run lint`, `.oxlintrc.json`, `adr/0001-oxlint-as-the-only-linter.md`).
+Never add a disable comment, `@ts-ignore` or `@ts-expect-error`, and never weaken or switch off a rule
+to get green: fix the code. An exception is the user's decision and goes into `.oxlintrc.json` with
+its reason. Every rule has a fixture in `guardrails/fixtures/lint` that must break it; a new rule or
+exception gets its fixture in the same change. Claude Code asks before it edits the lint, type,
+dependency and install configuration (`.claude/settings.json`).
+
 ## Browser automation
 
 Every automated browser run is headless or runs in the e2e container

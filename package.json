@@ -20,7 +20,7 @@
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "npm run test:e2e -w @diagit/extension --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "eslint .",
+    "lint": "oxlint --deny-warnings",
     "lint:deps": "npm run lint:deps --workspaces --if-present",
     "size": "npm run size -w @diagit/extension",
     "knip": "knip",
@@ -29,13 +29,10 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "eslint": "10.16.0",
-    "eslint-config-prettier": "10.2.0",
     "knip": "6.55.0",
+    "oxlint": "1.97.0",
     "prettier": "3.10.2",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript": "7.0.2"
   },
   "overrides": {
     "mocha": {

@@ -1,0 +1,70 @@
+import { spawnSync } from 'node:child_process'
+import { cpSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+/**
+ * Every lint rule we configured still fires (adr/0001-oxlint-as-the-only-linter.md). Each fixture
+ * under guardrails/fixtures/lint plants one violation, at a path that mirrors the repository so the
+ * path-based rules apply. The fixtures are linted with the real .oxlintrc.json in a temporary copy,
+ * and each must report exactly its rule. The `-allowed` fixtures prove an exception and stay clean.
+ */
+const REPOSITORY_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
+const FIXTURES = join(REPOSITORY_ROOT, 'guardrails', 'fixtures', 'lint')
+const OXLINT = join(REPOSITORY_ROOT, 'node_modules', '.bin', 'oxlint')
+
+interface Diagnostic {
+  readonly code: string
+  readonly filename: string
+}
+
+const EXPECTED_RULE_BY_FIXTURE: Readonly<Record<string, string>> = {
+  'misc/curly.ts': 'eslint(curly)',
+  'misc/curly.vue': 'eslint(curly)',
+  'misc/max-classes-per-file.ts': 'eslint(max-classes-per-file)',
+  'misc/no-unused-vars.ts': 'eslint(no-unused-vars)',
+  'misc/ban-ts-comment.ts': 'typescript(ban-ts-comment)',
+  'misc/preserve-caught-error.ts': 'eslint(preserve-caught-error)',
+  'misc/no-undef.mjs': 'eslint(no-undef)',
+  'packages/bpmn-diff/src/top-level-function.ts': 'class-first(no-top-level-functions)',
+  'packages/bpmn-diff/src/top-level-arrow.ts': 'class-first(no-top-level-functions)',
+  'packages/extension/entrypoints/top-level-function.ts': 'class-first(no-top-level-functions)',
+}
+
+let workDir = ''
+let diagnostics: Diagnostic[] = []
+
+function lintFixtures(): Diagnostic[] {
+  workDir = mkdtempSync(join(tmpdir(), 'diagit-lint-fixtures-'))
+  cpSync(FIXTURES, workDir, { recursive: true })
+  cpSync(join(REPOSITORY_ROOT, '.oxlintrc.json'), join(workDir, '.oxlintrc.json'))
+  cpSync(join(REPOSITORY_ROOT, 'config'), join(workDir, 'config'), { recursive: true })
+  const run = spawnSync(OXLINT, ['-c', '.oxlintrc.json', '--format', 'json', '.'], {
+    cwd: workDir,
+    encoding: 'utf8',
+  })
+  return (JSON.parse(run.stdout) as { diagnostics: Diagnostic[] }).diagnostics
+}
+
+function rulesIn(fixture: string): string[] {
+  const rules = diagnostics.filter((d) => d.filename === fixture).map((d) => d.code)
+  return [...new Set(rules)].sort()
+}
+
+describe('lint rules fire on their fixtures', () => {
+  beforeAll(() => {
+    diagnostics = lintFixtures()
+  })
+  afterAll(() => rmSync(workDir, { recursive: true, force: true }))
+
+  it.each(Object.entries(EXPECTED_RULE_BY_FIXTURE))('%s reports %s', (fixture, rule) => {
+    expect(rulesIn(fixture)).toEqual([rule])
+  })
+
+  it('reports nothing else, so the allowed fixtures stay clean', () => {
+    const reported = [...new Set(diagnostics.map((d) => d.filename))].sort()
+    expect(reported).toEqual(Object.keys(EXPECTED_RULE_BY_FIXTURE).sort())
+  })
+})
