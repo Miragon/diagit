@@ -91,6 +91,7 @@ const numbers = (container: HTMLElement) =>
   )
 const next = (container: HTMLElement) =>
   container.querySelector<HTMLButtonElement>('button[aria-label="Next change"]')!.click()
+const accessibleName = (part: Element) => part.getAttribute('aria-label') ?? part.textContent
 const rowText = (container: HTMLElement) =>
   [...container.querySelector('.diagit-code-fold-label')!.children]
     .map((part) => part.textContent)
@@ -297,7 +298,7 @@ describe('DiffPanel: the code of the selected change', () => {
     const { container } = await loaded()
     const nav = [...container.querySelector('.diagit-diff-nav')!.children]
 
-    expect(nav.map((part) => part.getAttribute('aria-label') ?? part.textContent)).toEqual([
+    expect(nav.map(accessibleName)).toEqual([
       '3 changes',
       'Previous change',
       'Next change',
