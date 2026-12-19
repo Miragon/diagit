@@ -22,7 +22,7 @@ class FakeDiagram implements DiagramJsDiagram {
 
   get<T>(name: string): T {
     const services: Record<string, unknown> = {
-      elementRegistry: { getAll: () => new Array(this.elementCount) },
+      elementRegistry: { getAll: () => Array.from({ length: this.elementCount }) },
       zoomScroll: { toggle: this.toggleZoomScroll },
       canvas: {
         resized: vi.fn(),
