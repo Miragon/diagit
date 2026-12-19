@@ -51,9 +51,11 @@ export class Toast implements PanelHandle {
         lucideIcon(Notice.toneIcon(options.tone), 'diagit-notice-icon'),
         h('p', { class: 'diagit-notice-title', text: options.title }),
         this.announcement,
-        h('div', { class: 'diagit-notice-actions' }, [
-          ...options.actions.map((action) => this.actionButton(action)),
-        ]),
+        h(
+          'div',
+          { class: 'diagit-notice-actions' },
+          options.actions.map((action) => this.actionButton(action)),
+        ),
         this.closeButton(),
       ],
     )
