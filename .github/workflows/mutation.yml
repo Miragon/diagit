@@ -1,0 +1,77 @@
+name: Mutation testing (StrykerJS)
+
+# Mutates the pure diff core in packages/bpmn-diff and fails below the break threshold in stryker.config.json.
+# Nightly instead of on PRs, so a slow run never blocks a merge.
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: StrykerJS on bpmn-diff
+    runs-on: ubuntu-latest
+    outputs:
+      report-url: ${{ steps.report.outputs.artifact-url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install npm 12
+        run: npm install -g npm@12.2.3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Mutation testing
+        run: npm run test:mutation
+
+      - name: Upload the mutation report
+        id: report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: coverage/mutation/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  report-failure:
+    name: Report failure in an issue
+    needs: mutation
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment on the mutation issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT_URL: ${{ needs.mutation.outputs.report-url }}
+          ASSIGNEE: emaarco
+        run: |
+          report="The nightly mutation run failed.
+
+          - Run: $RUN_URL
+          - Report: ${REPORT_URL:-none uploaded}"
+          open_issue=$(gh issue list --label mutation --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open_issue" ]; then
+            gh issue comment "$open_issue" --body "$report"
+            gh issue edit "$open_issue" --add-assignee "$ASSIGNEE"
+          else
+            gh label create mutation --color d93f0b --description 'Failed nightly mutation run' --force
+            gh issue create --title 'test(bpmn-diff): the mutation score fell below the break threshold' --label mutation --assignee "$ASSIGNEE" --body "$report
+
+          StrykerJS changes the code of packages/bpmn-diff and checks that a test fails. A surviving mutant means a test is missing: open the report, add the test, then close this issue. Further failures are added as comments while it is open."
+          fi
