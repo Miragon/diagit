@@ -52,6 +52,10 @@ its reason. Every rule has a fixture in `guardrails/fixtures/lint` that must bre
 exception gets its fixture in the same change. Claude Code asks before it edits the lint, type,
 dependency and install configuration (`.claude/settings.json`).
 
+Tests that test (Oxlint's vitest rules): every test asserts, with no `if`, ternary or `??` around
+or inside it, and none is `.only` or `.skip`. Logic a test needs goes into a named helper or a
+one-off mock (`mockResolvedValueOnce`, `mockRejectedValueOnce`).
+
 ## Browser automation
 
 Every automated browser run is headless or runs in the e2e container
