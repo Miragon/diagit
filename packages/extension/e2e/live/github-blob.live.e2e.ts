@@ -14,6 +14,16 @@ import { HOST_TAG } from '../../src/platform/injectedElements'
 const BLOB_URL =
   'https://github.com/Miragon/diagit/blob/main/packages/extension/e2e/fixtures/sample.bpmn'
 
+// Runs in the page: the bottom of the sticky header and the top of the panel, NaN when one is missing.
+function headerAndPanelEdges(hostTag: string): { headerBottom: number; panelTop: number } {
+  const header = document.querySelector('.react-blob-view-header-sticky > *')
+  const panel = document.querySelector(hostTag)?.shadowRoot?.querySelector('.diagit-wrap')
+  return {
+    headerBottom: header?.getBoundingClientRect().bottom ?? Number.NaN,
+    panelTop: panel?.getBoundingClientRect().top ?? Number.NaN,
+  }
+}
+
 describe('LIVE: GitHub blob viewer on real github.com', () => {
   it('injects and renders a BPMN diagram above the file view', async () => {
     await browser.url(BLOB_URL)
@@ -28,14 +38,7 @@ describe('LIVE: GitHub blob viewer on real github.com', () => {
     await host.waitForExist({ timeout: 45_000 })
     await expect(host.shadow$('.djs-element')).toBeExisting()
 
-    const { headerBottom, panelTop } = await browser.execute((hostTag) => {
-      const header = document.querySelector('.react-blob-view-header-sticky > *')
-      const panel = document.querySelector(hostTag)?.shadowRoot?.querySelector('.diagit-wrap')
-      return {
-        headerBottom: header?.getBoundingClientRect().bottom ?? Number.NaN,
-        panelTop: panel?.getBoundingClientRect().top ?? Number.NaN,
-      }
-    }, HOST_TAG)
+    const { headerBottom, panelTop } = await browser.execute(headerAndPanelEdges, HOST_TAG)
     expect(panelTop).toBeGreaterThanOrEqual(headerBottom)
   })
 })

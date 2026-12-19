@@ -1039,12 +1039,12 @@ describe('DiffPanel', () => {
       const createViewer = differ.createViewer.bind(differ)
       let finishNewVersion!: () => void
       const newVersionRendering = new Promise<void>((done) => (finishNewVersion = done))
-      vi.spyOn(differ, 'createViewer').mockImplementation(async (canvas) => {
-        if (differ.viewers.length === 1) {
+      vi.spyOn(differ, 'createViewer')
+        .mockImplementationOnce(createViewer)
+        .mockImplementationOnce(async (canvas) => {
           await newVersionRendering
-        }
-        return createViewer(canvas)
-      })
+          return createViewer(canvas)
+        })
       const container = mount(
         differ,
         async () => '<old/>',

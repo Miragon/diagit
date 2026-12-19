@@ -10,6 +10,11 @@ const RENDERED_SHAPES = `String(document.querySelectorAll('.canvas .djs-element'
 const FILE_NAME = `document.querySelector('.file-name')?.textContent ?? ''`
 const ERROR_TITLE = `document.querySelector('.diagit-notice-title')?.textContent ?? ''`
 
+function webAccessibleResourcesOf(build: string): unknown[] {
+  const manifest = JSON.parse(readFileSync(join(output, build, 'manifest.json'), 'utf8'))
+  return manifest.web_accessible_resources ?? []
+}
+
 describe('placement notice on a file page Diagit cannot place its view in', () => {
   let viewer: ExtensionTab
 
@@ -39,8 +44,7 @@ describe('placement notice on a file page Diagit cannot place its view in', () =
 
   it('keeps the viewer away from web pages, so only Diagit opens it with a src', () => {
     for (const build of ['chrome-mv3', 'firefox-mv3']) {
-      const manifest = JSON.parse(readFileSync(join(output, build, 'manifest.json'), 'utf8'))
-      expect(JSON.stringify(manifest.web_accessible_resources ?? [])).not.toContain('viewer')
+      expect(JSON.stringify(webAccessibleResourcesOf(build))).not.toContain('viewer')
     }
   })
 })

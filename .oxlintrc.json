@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   // The only linter (adr/0001-oxlint-as-the-only-linter.md). Every rule here has a fixture under
   // guardrails/fixtures/lint that must break it (packages/extension/test/guardrails/lintRulesFire.test.ts).
-  "plugins": ["eslint", "typescript", "oxc"],
+  "plugins": ["eslint", "typescript", "oxc", "vitest"],
   "jsPlugins": ["./config/oxlint-plugins/class-first.mjs"],
   "categories": {
     "correctness": "error"
@@ -46,7 +46,9 @@
     "typescript/no-explicit-any": "off",
     "typescript/no-non-null-assertion": "off",
     "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
-    "curly": ["error", "all"]
+    "curly": ["error", "all"],
+    // 115 mocks without a type parameter today; typing them is a change of its own.
+    "vitest/require-mock-type-parameters": "off"
   },
   "overrides": [
     {
@@ -61,6 +63,21 @@
       "env": { "browser": true, "node": true },
       "rules": {
         "no-undef": "error"
+      }
+    },
+    {
+      // Tests that test: every test asserts, without a condition around it, and none is focused or skipped.
+      // In the e2e specs, whose describe and it are WebdriverIO globals, Oxlint applies only the condition rules.
+      "files": ["**/*.test.ts", "packages/extension/e2e/**/*.ts"],
+      "rules": {
+        "vitest/expect-expect": "error",
+        "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+        "vitest/no-conditional-in-test": "error",
+        "vitest/no-conditional-expect": "error",
+        "vitest/no-standalone-expect": "error",
+        "vitest/no-identical-title": "error",
+        "vitest/no-focused-tests": "error",
+        "vitest/no-disabled-tests": "error"
       }
     },
     {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { XmlLineDiff } from '../src/views/diff-viewer/XmlLineDiff'
+import { XmlLineDiff, type XmlLine } from '../src/views/diff-viewer/XmlLineDiff'
 
 const numbered = (text: string | null, first = 1) =>
   text === null
@@ -9,6 +9,8 @@ const lines = (before: string | null, after: string | null) =>
   new XmlLineDiff()
     .lines(numbered(before), numbered(after))
     .map((line) => `${line.kind}:${line.text}`)
+const gapAndNumbers = (line: XmlLine) =>
+  `${line.afterGap ? '… ' : ''}${line.oldNumber}|${line.newNumber}`
 
 describe('XmlLineDiff', () => {
   it('shows a changed line as the removed line followed by the added one', () => {
@@ -45,11 +47,11 @@ describe('XmlLineDiff', () => {
   it('keeps the numbers of both files and marks where lines are left out', () => {
     const before = [...numbered('<m />', 2)!, ...numbered('<t>\n</t>', 8)!]
     const after = [...numbered('<m />', 2)!, ...numbered('<t>\n</t>', 9)!]
-    expect(
-      new XmlLineDiff()
-        .lines(before, after)
-        .map((line) => `${line.afterGap ? '… ' : ''}${line.oldNumber}|${line.newNumber}`),
-    ).toEqual(['2|2', '… 8|9', '9|10'])
+    expect(new XmlLineDiff().lines(before, after).map(gapAndNumbers)).toEqual([
+      '2|2',
+      '… 8|9',
+      '9|10',
+    ])
   })
 
   it('marks the whole words that changed in a replaced line', () => {

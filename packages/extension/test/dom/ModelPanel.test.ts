@@ -79,18 +79,15 @@ describe('ModelPanel', () => {
   })
 
   it('renders the diagram when "Try again" downloads the file', async () => {
-    let attempts = 0
+    const loadXml = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue('<bpmn/>')
     const container = mountPanel(
       new ModelPanel({
         notation: new FakeNotation(),
         filePath: 'flows/order.bpmn',
-        loadXml: async () => {
-          attempts += 1
-          if (attempts === 1) {
-            throw new Error('offline')
-          }
-          return '<bpmn/>'
-        },
+        loadXml,
         reportContext: FAKE_REPORT_CONTEXT,
       }),
     )
@@ -102,7 +99,7 @@ describe('ModelPanel', () => {
     tryAgain.click()
 
     await vi.waitFor(() => expect(container.querySelector('.fake-diagram')).not.toBeNull())
-    expect(attempts).toBe(2)
+    expect(loadXml).toHaveBeenCalledTimes(2)
     expect(container.querySelector('.diagit-notice')).toBeNull()
     expect(container.querySelector<HTMLElement>('.diagit-zoom')!.hidden).toBe(false)
   })

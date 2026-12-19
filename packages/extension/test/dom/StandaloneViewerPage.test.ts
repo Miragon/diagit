@@ -284,14 +284,11 @@ describe('StandaloneViewerPage with a linked model', () => {
   })
 
   it('downloads the linked model again on "Try again"', async () => {
-    let attempts = 0
-    const linkedModels = new FakeLinkedModels(async () => {
-      attempts += 1
-      if (attempts === 1) {
-        throw new FetchError('HTTP 503', 503)
-      }
-      return '<bpmn/>'
-    })
+    const download = vi
+      .fn<(url: string) => Promise<string>>()
+      .mockRejectedValueOnce(new FetchError('HTTP 503', 503))
+      .mockResolvedValue('<bpmn/>')
+    const linkedModels = new FakeLinkedModels(download)
     const mayRead = vi.spyOn(linkedModels, 'mayRead')
     const { app, page } = mountPage(new FakeNotation(), linkedModels)
     await page.openLink(READABLE_FILE)
@@ -299,7 +296,7 @@ describe('StandaloneViewerPage with a linked model', () => {
     app.querySelector<HTMLButtonElement>('.diagit-notice-actions button')!.click()
 
     await vi.waitFor(() => expect(app.querySelector('.canvas .fake-diagram')).not.toBeNull())
-    expect(attempts).toBe(2)
+    expect(download).toHaveBeenCalledTimes(2)
     expect(mayRead).toHaveBeenCalledTimes(2)
     expect(mayRead).toHaveBeenLastCalledWith(READABLE_FILE)
   })
