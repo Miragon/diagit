@@ -18,8 +18,7 @@ Oxlint ([ADR 0001](0001-oxlint-as-the-only-linter.md)) fails on every function i
 - a `max-depth` above 3;
 - more than 6 parameters (`max-params`);
 - more than 60 lines (`max-lines-per-function`, blank and comment lines not counted);
-- more than 300 lines in a file (`max-lines`, counted the same way). `DiffPanel.ts` (438 lines)
-  is the one exception, written into `.oxlintrc.json` until the central diff view is split.
+- more than 300 lines in a file (`max-lines`, counted the same way).
 
 Tests, the e2e suite and the docs tooling are exempt: a long test or fixture server costs a reader
 less than a long production function.
