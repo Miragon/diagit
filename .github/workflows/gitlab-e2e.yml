@@ -32,6 +32,10 @@ jobs:
           node-version: 24
           cache: npm
 
+      # .npmrc needs npm 12 for min-release-age and strict-allow-scripts.
+      - name: Install npm 12
+        run: npm install -g npm@12.2.3
+
       - name: Install dependencies
         run: npm ci
 

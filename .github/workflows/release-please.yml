@@ -76,6 +76,10 @@ jobs:
           node-version: 24
           cache: npm
 
+      # .npmrc needs npm 12 for min-release-age and strict-allow-scripts.
+      - name: Install npm 12
+        run: npm install -g npm@12.2.3
+
       - name: Install dependencies
         run: npm ci
 
@@ -123,6 +127,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
+
+      # .npmrc needs npm 12 for min-release-age and strict-allow-scripts.
+      - name: Install npm 12
+        run: npm install -g npm@12.2.3
 
       - name: Install dependencies
         run: npm ci
@@ -191,6 +199,11 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+
+      # .npmrc needs npm 12 for min-release-age and strict-allow-scripts.
+      - name: Install npm 12
+        if: steps.store.outputs.configured == 'true' && matrix.store != 'edge'
+        run: npm install -g npm@12.2.3
 
       - name: Install dependencies
         if: steps.store.outputs.configured == 'true' && matrix.store != 'edge'
