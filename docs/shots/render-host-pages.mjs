@@ -25,15 +25,18 @@ const headSha = 'head1111111111111111111111111111111111111'
 const api = '/api/v3/repos/octo/flows'
 
 const json = (body) => ['application/json', JSON.stringify(body)]
-const routes = {
-  [`${api}/pulls/1`]: () =>
-    json({
-      base: { sha: baseSha, repo: { full_name: 'octo/flows' } },
-      head: { sha: headSha, repo: { full_name: 'octo/flows' } },
-    }),
-  [`${api}/compare/${baseSha}...${headSha}`]: () => json({ merge_base_commit: { sha: baseSha } }),
-  [`${api}/pulls/1/files`]: () => json([{ filename: 'flows/order.bpmn', status: 'modified' }]),
-}
+const routes = new Map([
+  [
+    `${api}/pulls/1`,
+    () =>
+      json({
+        base: { sha: baseSha, repo: { full_name: 'octo/flows' } },
+        head: { sha: headSha, repo: { full_name: 'octo/flows' } },
+      }),
+  ],
+  [`${api}/compare/${baseSha}...${headSha}`, () => json({ merge_base_commit: { sha: baseSha } })],
+  [`${api}/pulls/1/files`, () => json([{ filename: 'flows/order.bpmn', status: 'modified' }])],
+])
 
 function fileFor(path) {
   if (path.includes('/raw/')) {
@@ -46,7 +49,7 @@ function fileFor(path) {
 
 const server = createServer((request, response) => {
   const path = decodeURIComponent(request.url.split('?')[0])
-  const route = routes[path]
+  const route = routes.get(path)
   const [type, body] = route ? route() : fileFor(path)
   response.writeHead(200, { 'content-type': type })
   response.end(body)

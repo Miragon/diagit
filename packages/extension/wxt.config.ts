@@ -47,6 +47,17 @@ const EMBEDDED_BASE64_ASSET = /(data:font\/woff2;base64,)?[A-Za-z0-9+/]{5000,}={
 const CSP_BLOCKED_GLOBAL_LOOKUP = 'Function("return this")()'
 const THIRD_PARTY_WIDGET_SCRIPT = /<script[^<]*src="https:\/\/[^"]*widgets\.js"[^<]*<\\\/script>/g
 
+// Removes every match, also one that a removal joins together.
+function removeUntilGone(text: string, pattern: RegExp): string {
+  let previous: string
+  let current = text
+  do {
+    previous = current
+    current = previous.replaceAll(pattern, '')
+  } while (current !== previous)
+  return current
+}
+
 // https://wxt.dev/api/config.html
 export default defineConfig({
   manifestVersion: 3,
@@ -60,7 +71,7 @@ export default defineConfig({
             return null
           }
           const stripped = code.replaceAll(EMBEDDED_BASE64_ASSET, '')
-          const withoutWidgets = stripped.replaceAll(THIRD_PARTY_WIDGET_SCRIPT, '')
+          const withoutWidgets = removeUntilGone(stripped, THIRD_PARTY_WIDGET_SCRIPT)
           if (
             stripped.length === code.length ||
             withoutWidgets.length === stripped.length ||
