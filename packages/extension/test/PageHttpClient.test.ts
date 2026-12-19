@@ -14,7 +14,7 @@ const tokenForApi: AuthPolicy = {
 }
 
 function answering(status: number, text = '{"sha":"abc"}') {
-  return vi.fn(
+  return vi.fn<typeof globalThis.fetch>(
     async (url: RequestInfo | URL, _init?: RequestInit) =>
       ({
         ok: status < 400,

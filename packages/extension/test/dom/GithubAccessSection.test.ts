@@ -14,7 +14,10 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-async function mountedSection(store: GithubTokenStore, fetch = vi.fn()): Promise<HTMLElement> {
+async function mountedSection(
+  store: GithubTokenStore,
+  fetch = vi.fn<typeof globalThis.fetch>(),
+): Promise<HTMLElement> {
   new GithubAccessSection(new GithubDeviceFlow(fetch), store, FAKE_REPORT_CONTEXT).mount(
     document.body,
   )
@@ -55,7 +58,9 @@ describe('GithubAccessSection', () => {
   })
 
   it('shows a notice row with a report link when the authorisation cannot start', async () => {
-    const fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 })
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(new Response(null, { status: 500 }))
     const card = await mountedSection(emptyStore(), fetch)
 
     connectButton()!.click()
@@ -75,7 +80,7 @@ describe('GithubAccessSection', () => {
 
   it('shows a warning row when the code expires before it is confirmed', async () => {
     const fetch = vi
-      .fn()
+      .fn<typeof globalThis.fetch>()
       .mockResolvedValueOnce(
         jsonResponse({
           device_code: 'dc',
@@ -102,7 +107,7 @@ describe('GithubAccessSection', () => {
 
   it('says GitHub could not be connected when it fails after the code was shown', async () => {
     const fetch = vi
-      .fn()
+      .fn<typeof globalThis.fetch>()
       .mockResolvedValueOnce(
         jsonResponse({
           device_code: 'dc',
@@ -111,7 +116,7 @@ describe('GithubAccessSection', () => {
           interval: 0,
         }),
       )
-      .mockResolvedValueOnce({ ok: false, status: 502 })
+      .mockResolvedValueOnce(new Response(null, { status: 502 }))
     const card = await mountedSection(emptyStore(), fetch)
 
     connectButton()!.click()

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BlobPage } from '../../src/git-hosts/BlobPage'
 import { githubHost, gitlabHost } from '../../src/git-hosts/hosts'
-import { CodeFold } from '../../src/platform/ui/CodeFold'
+import { CodeFold, type CodeFoldOptions } from '../../src/platform/ui/CodeFold'
 import { FakeHttpClient } from '../fakes/FakeHttpClient'
 
 const HIDDEN_PANEL = 'diagit-viewer[data-code-hidden]'
@@ -31,8 +31,8 @@ const commentChip = (fold: CodeFold) =>
 
 describe('CodeFold', () => {
   it('starts as asked and folds the code away on a click on the row', () => {
-    const hideCode = vi.fn()
-    const toggled = vi.fn()
+    const hideCode = vi.fn<CodeFoldOptions['hideCode']>()
+    const toggled = vi.fn<NonNullable<CodeFoldOptions['toggled']>>()
     const fold = new CodeFold({ shown: true, hideCode, toggled })
 
     expect(foldButton(fold).getAttribute('aria-expanded')).toBe('true')
@@ -48,7 +48,7 @@ describe('CodeFold', () => {
   })
 
   it('keeps the code shown and the row in place, without its control, while hiding is not allowed', () => {
-    const hideCode = vi.fn()
+    const hideCode = vi.fn<CodeFoldOptions['hideCode']>()
     const fold = new CodeFold({ shown: false, hideCode })
     expect(hideCode).toHaveBeenLastCalledWith(true)
 
@@ -67,7 +67,7 @@ describe('CodeFold', () => {
   })
 
   it('keeps the host code while hiding is not allowed, also when the panel shows code', () => {
-    const hideCode = vi.fn()
+    const hideCode = vi.fn<NonNullable<CodeFoldOptions['toggled']>>()
     const fold = new CodeFold({ shown: true, hideCode })
 
     fold.allowHiding(false)
@@ -78,7 +78,7 @@ describe('CodeFold', () => {
 
   it('tells its listeners only when the code is shown or hidden', () => {
     const fold = new CodeFold({ shown: true, hideCode: () => {} })
-    const listener = vi.fn()
+    const listener = vi.fn<() => void>()
     fold.onChange(listener)
 
     fold.countReviewComments(2)
@@ -123,9 +123,9 @@ describe('CodeFold', () => {
   })
 
   it('points to the review comments the folded code hides and unfolds the file on a click', () => {
-    const toggled = vi.fn()
+    const toggled = vi.fn<NonNullable<CodeFoldOptions['toggled']>>()
     const fold = new CodeFold({ shown: false, hideCode: () => {}, toggled })
-    const wanted = vi.fn()
+    const wanted = vi.fn<() => void>()
     fold.onCommentsWanted(wanted)
     fold.countReviewComments(1)
     expect(commentChip(fold).hidden).toBe(true)

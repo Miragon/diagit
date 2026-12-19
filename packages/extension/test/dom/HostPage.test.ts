@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { HostPage } from '../../src/platform/page/HostPage'
+import { HostPage, type PanelHandle } from '../../src/platform/page/HostPage'
 import { FakeContentScriptContext } from '../fakes/FakeContentScriptContext'
 
 const context = new FakeContentScriptContext()
@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe('HostPage.onChange', () => {
   it('collapses a burst of DOM changes and navigation into one call', async () => {
-    const onChange = vi.fn()
+    const onChange = vi.fn<() => void>()
     page.onChange(50, onChange)
 
     document.body.append(document.createElement('div'))
@@ -24,7 +24,7 @@ describe('HostPage.onChange', () => {
   })
 
   it('keeps reacting after the host replaces the body element', async () => {
-    const onChange = vi.fn()
+    const onChange = vi.fn<() => void>()
     page.onChange(10, onChange)
 
     document.body.replaceWith(document.createElement('body'))
@@ -37,7 +37,7 @@ describe('HostPage.onChange', () => {
   })
 
   it('stops reacting once the content script is invalidated', async () => {
-    const onChange = vi.fn()
+    const onChange = vi.fn<() => void>()
     page.onChange(10, onChange)
 
     context.invalidate()
@@ -48,7 +48,7 @@ describe('HostPage.onChange', () => {
   })
 
   it('drops a change that is still waiting when the content script is invalidated', async () => {
-    const onChange = vi.fn()
+    const onChange = vi.fn<() => void>()
     page.onChange(10, onChange)
 
     document.body.append(document.createElement('div'))
@@ -62,9 +62,9 @@ describe('HostPage.onChange', () => {
 
 describe('HostPage after the extension was updated or removed', () => {
   it('stops reacting and removes its panels once its extension context is gone', async () => {
-    const onChange = vi.fn()
+    const onChange = vi.fn<() => void>()
     page.onChange(10, onChange)
-    const destroy = vi.fn()
+    const destroy = vi.fn<PanelHandle['destroy']>()
     await page.mountPanel({
       name: 'diagit-test-panel',
       anchor: document.body.appendChild(document.createElement('div')),
@@ -85,7 +85,7 @@ describe('HostPage after the extension was updated or removed', () => {
 
 describe('HostPage navigation after the extension was updated or removed', () => {
   it('ignores a navigation once its extension context is gone', async () => {
-    const onChange = vi.fn()
+    const onChange = vi.fn<() => void>()
     page.onChange(10, onChange)
 
     context.loseExtensionContext()
@@ -98,7 +98,7 @@ describe('HostPage navigation after the extension was updated or removed', () =>
 
 describe('HostPage.onElementChange', () => {
   it('stops reacting and drops a waiting change once stopped', async () => {
-    const onChange = vi.fn()
+    const onChange = vi.fn<() => void>()
     const target = document.body.appendChild(document.createElement('div'))
     const stop = page.onElementChange(target, { childList: true }, 10, onChange)
 
@@ -124,7 +124,7 @@ describe('HostPage.onElementChange', () => {
 describe('HostPage.mountPanel', () => {
   it('leaves no invalidation listener behind once the panel is removed', async () => {
     const anchor = document.body.appendChild(document.createElement('div'))
-    const destroy = vi.fn()
+    const destroy = vi.fn<PanelHandle['destroy']>()
     const before = context.pendingInvalidationListeners
 
     const panel = await page.mountPanel({
@@ -142,7 +142,7 @@ describe('HostPage.mountPanel', () => {
 
   it('still removes the panel when the content script is invalidated', async () => {
     const anchor = document.body.appendChild(document.createElement('div'))
-    const destroy = vi.fn()
+    const destroy = vi.fn<PanelHandle['destroy']>()
     await page.mountPanel({
       name: 'diagit-test-panel',
       anchor,
@@ -169,7 +169,7 @@ describe('HostPage.mountPanel inside a right-to-left host element', () => {
       anchor,
       append: 'after',
       css: '',
-      render: () => ({ destroy: vi.fn() }),
+      render: () => ({ destroy: vi.fn<PanelHandle['destroy']>() }),
     })
 
     expect(getComputedStyle(panel.shadowHost).direction).toBe('ltr')

@@ -7,7 +7,7 @@ function expandablePanel() {
   panel.dataset.cdTheme = 'dark'
   page.append(panel)
   document.body.append(page)
-  const onToggle = vi.fn()
+  const onToggle = vi.fn<(expanded: boolean) => void>()
   const expandDialog = new ExpandDialog(panel, onToggle)
   return { page, panel, onToggle, expandDialog }
 }

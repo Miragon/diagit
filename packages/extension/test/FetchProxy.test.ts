@@ -31,7 +31,13 @@ function textResponse(
 }
 
 function opaqueRedirect(url: string): Response {
-  return { type: 'opaqueredirect', ok: false, status: 0, url, text: vi.fn() } as unknown as Response
+  return {
+    type: 'opaqueredirect',
+    ok: false,
+    status: 0,
+    url,
+    text: vi.fn<Response['text']>(),
+  } as unknown as Response
 }
 
 function proxyWith(fetch: typeof globalThis.fetch, policies: AuthPolicy[] = []): FetchProxy {
@@ -41,7 +47,7 @@ function proxyWith(fetch: typeof globalThis.fetch, policies: AuthPolicy[] = []):
 describe('FetchProxy', () => {
   it('sends cookies and the auth headers of the policy that claims the url', async () => {
     const url = 'https://api.github.com/x'
-    const fetch = vi.fn().mockResolvedValue(textResponse(url, '<xml/>'))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(textResponse(url, '<xml/>'))
 
     const response = await proxyWith(fetch, [tokenForApi]).fetchText(url, githubPage)
 
@@ -55,15 +61,15 @@ describe('FetchProxy', () => {
 
   it('sends no auth header for a same-origin fetch', async () => {
     const url = 'https://github.com/o/r/raw/a.bpmn'
-    const fetch = vi.fn().mockResolvedValue(textResponse(url, ''))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(textResponse(url, ''))
 
     await proxyWith(fetch, [tokenForApi]).fetchText(url, githubPage)
 
-    expect(fetch.mock.calls[0]![1].headers).toBeUndefined()
+    expect(fetch.mock.calls[0]![1]!.headers).toBeUndefined()
   })
 
   it('refuses urls outside the scope of the sender page without fetching', async () => {
-    const fetch = vi.fn()
+    const fetch = vi.fn<typeof globalThis.fetch>()
 
     expect(await proxyWith(fetch).fetchText('https://api.github.com/x', gitlabPage)).toEqual({
       ok: false,
@@ -75,20 +81,20 @@ describe('FetchProxy', () => {
   it('refuses a redirect without following it', async () => {
     const url = 'https://gitlab.com/g/p/-/raw/main/a.bpmn'
     const redirect = opaqueRedirect(url)
-    const fetch = vi.fn().mockResolvedValue(redirect)
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(redirect)
 
     expect(await proxyWith(fetch).fetchText(url, gitlabPage)).toEqual({
       ok: false,
       error: `Refused the redirect of ${url} for this page`,
     })
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(fetch.mock.calls[0]![1].redirect).toBe('manual')
+    expect(fetch.mock.calls[0]![1]?.redirect).toBe('manual')
     expect(redirect.text).not.toHaveBeenCalled()
   })
 
   it('follows a github.com raw file to raw.githubusercontent.com', async () => {
     const fetch = vi
-      .fn()
+      .fn<typeof globalThis.fetch>()
       .mockResolvedValue(
         textResponse('https://raw.githubusercontent.com/o/r/main/a.bpmn?token=abc', '<xml/>'),
       )
@@ -99,14 +105,14 @@ describe('FetchProxy', () => {
     )
 
     expect(response).toEqual({ ok: true, text: '<xml/>' })
-    expect(fetch.mock.calls[0]![1].redirect).toBe('follow')
+    expect(fetch.mock.calls[0]![1]?.redirect).toBe('follow')
   })
 
   it('refuses the body of a followed redirect that ends on another origin', async () => {
     const url = 'https://github.com/o/r/raw/main/a.bpmn'
-    const text = vi.fn()
-    const redirected = { ok: true, status: 200, url: 'https://evil.example/x', text }
-    const fetch = vi.fn().mockResolvedValue(redirected)
+    const text = vi.fn<Response['text']>()
+    const redirected = { ...textResponse('https://evil.example/x', ''), text }
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(redirected)
 
     expect(await proxyWith(fetch).fetchText(url, githubPage)).toEqual({
       ok: false,
@@ -118,7 +124,7 @@ describe('FetchProxy', () => {
   it('retries a 401 once with the renewed auth headers', async () => {
     const url = 'https://api.github.com/x'
     const fetch = vi
-      .fn()
+      .fn<typeof globalThis.fetch>()
       .mockResolvedValueOnce(textResponse(url, '', 401))
       .mockResolvedValueOnce(textResponse(url, '<xml/>'))
 
@@ -139,7 +145,7 @@ describe('FetchProxy', () => {
 
   it('reports the 401 when the renewed headers are rejected too', async () => {
     const url = 'https://api.github.com/x'
-    const fetch = vi.fn().mockResolvedValue(textResponse(url, '', 401))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(textResponse(url, '', 401))
 
     const response = await proxyWith(fetch, [tokenForApi]).fetchText(url, githubPage)
 
@@ -149,7 +155,7 @@ describe('FetchProxy', () => {
 
   it('does not retry a 401 for a request that carried no auth headers', async () => {
     const url = 'https://github.com/o/r/raw/main/a.bpmn'
-    const fetch = vi.fn().mockResolvedValue(textResponse(url, '', 401))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(textResponse(url, '', 401))
 
     await proxyWith(fetch, [tokenForApi]).fetchText(url, githubPage)
 
@@ -157,7 +163,9 @@ describe('FetchProxy', () => {
   })
 
   it('reports HTTP failures with their status', async () => {
-    const fetch = vi.fn().mockResolvedValue(textResponse('https://gitlab.com/a', '', 404))
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(textResponse('https://gitlab.com/a', '', 404))
 
     expect(await proxyWith(fetch).fetchText('https://gitlab.com/a', gitlabPage)).toEqual({
       ok: false,
@@ -175,7 +183,9 @@ describe('FetchProxy', () => {
     })
 
     async function failureWith(status: number, headers: Record<string, string>) {
-      const fetch = vi.fn().mockResolvedValue(textResponse(url, '', status, headers))
+      const fetch = vi
+        .fn<typeof globalThis.fetch>()
+        .mockResolvedValue(textResponse(url, '', status, headers))
       return proxyWith(fetch).fetchText(url, githubPage)
     }
 
@@ -244,7 +254,7 @@ describe('FetchProxy', () => {
   })
 
   it('reports network failures', async () => {
-    const fetch = vi.fn().mockRejectedValue(new Error('offline'))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockRejectedValue(new Error('offline'))
 
     expect(await proxyWith(fetch).fetchText('https://gitlab.com/a', gitlabPage)).toEqual({
       ok: false,

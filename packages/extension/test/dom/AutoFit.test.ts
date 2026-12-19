@@ -3,7 +3,7 @@ import { AutoFit } from '../../src/platform/ui/AutoFit'
 import { FakeResizeObserver } from '../fakes/FakeResizeObserver'
 
 function viewer() {
-  return { fit: vi.fn(), resized: vi.fn() }
+  return { fit: vi.fn<() => void>(), resized: vi.fn<() => void>() }
 }
 
 function autoFitOver(viewers: ReturnType<typeof viewer>[]) {

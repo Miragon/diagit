@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { DiffLoaders } from '../../src/git-hosts/DiffSource'
 import { DiffPanel } from '../../src/views/diff-viewer/DiffPanel'
 import { MARKER } from '../../src/views/diff-viewer/markers'
 import { FetchError } from '../../src/platform/messaging/HttpClient'
@@ -208,8 +209,8 @@ describe('DiffPanel', () => {
 
   describe('loading on demand', () => {
     it('downloads nothing until the panel comes near the viewport', async () => {
-      const loadOld = vi.fn(async () => '<old/>')
-      const loadNew = vi.fn(async () => '<new/>')
+      const loadOld = vi.fn<DiffLoaders['loadOld']>(async () => '<old/>')
+      const loadNew = vi.fn<DiffLoaders['loadNew']>(async () => '<new/>')
 
       const container = mountAwayFromViewport(new FakeDiffer(), loadOld, loadNew)
       await Promise.resolve()
@@ -235,7 +236,7 @@ describe('DiffPanel', () => {
     })
 
     it('keeps waiting when the panel is still far from the viewport', async () => {
-      const loadNew = vi.fn(async () => '<new/>')
+      const loadNew = vi.fn<DiffLoaders['loadNew']>(async () => '<new/>')
       const container = mountAwayFromViewport(new FakeDiffer(), async () => '<old/>', loadNew)
 
       FakeIntersectionObserver.instances[0]!.report(container, false)
@@ -245,7 +246,7 @@ describe('DiffPanel', () => {
     })
 
     it('counts a diagram view once a panel that stays on Plain rendered its diagram', async () => {
-      const onRendered = vi.fn()
+      const onRendered = vi.fn<() => void>()
       mountAwayFromViewport(
         new FakeDiffer(),
         async () => null,
@@ -259,7 +260,7 @@ describe('DiffPanel', () => {
     })
 
     it('counts no diagram view when there is no diagram to show', async () => {
-      const onRendered = vi.fn()
+      const onRendered = vi.fn<() => void>()
       const container = mountAwayFromViewport(
         new FakeDiffer(),
         async () => '<old/>',
@@ -284,7 +285,7 @@ describe('DiffPanel', () => {
           await rendering
           return createViewer(canvas)
         })
-      const onRendered = vi.fn()
+      const onRendered = vi.fn<() => void>()
       mountAwayFromViewport(
         differ,
         async () => null,

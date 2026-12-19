@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DiagramJsViewer, type DiagramJsDiagram } from '../../src/notations/DiagramJsViewer'
 import { ModelRejected } from '../../src/platform/ModelRejected'
+import type { FitCanvas } from '../../src/platform/utils/fitWithPadding'
 
 function fakeEventBus() {
   const listeners = new Map<string, Set<() => void>>()
@@ -13,8 +14,8 @@ function fakeEventBus() {
 }
 
 class FakeDiagram implements DiagramJsDiagram {
-  readonly destroy = vi.fn()
-  readonly toggleZoomScroll = vi.fn()
+  readonly destroy = vi.fn<DiagramJsDiagram['destroy']>()
+  readonly toggleZoomScroll = vi.fn<(enabled: boolean) => void>()
   readonly eventBus = fakeEventBus()
   private scale = 1
 
@@ -25,9 +26,9 @@ class FakeDiagram implements DiagramJsDiagram {
       elementRegistry: { getAll: () => Array.from({ length: this.elementCount }) },
       zoomScroll: { toggle: this.toggleZoomScroll },
       canvas: {
-        resized: vi.fn(),
+        resized: vi.fn<FitCanvas['resized']>(),
         zoom: (level?: number) => (this.scale = level ?? this.scale),
-        viewbox: vi.fn(() => undefined),
+        viewbox: vi.fn<() => undefined>(() => undefined),
       },
       eventBus: this.eventBus,
     }
@@ -66,7 +67,7 @@ describe('DiagramJsViewer', () => {
   it('tells a listener about viewbox changes until it unsubscribes', async () => {
     const diagram = new FakeDiagram(3)
     const viewer = await DiagramJsViewer.create(diagram, async () => [])
-    const listener = vi.fn()
+    const listener = vi.fn<() => void>()
 
     const unsubscribe = viewer.onViewChange(listener)
     diagram.eventBus.fire('canvas.viewbox.changed')

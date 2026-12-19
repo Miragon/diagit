@@ -81,7 +81,7 @@ describe('StandaloneDiffPage', () => {
   })
 
   it('refuses a page on a domain Diagit may not read', async () => {
-    const loadersFor = vi.fn(async () => bothVersions)
+    const loadersFor = vi.fn<DiffSource['loadersFor']>(async () => bothVersions)
 
     const app = await openedPage(sourceFor(loadersFor), { mayRead: false })
 

@@ -5,6 +5,7 @@ import { GithubTokenStore, type GithubTokenSet } from '../src/git-hosts/github/G
 import { SettingsStore } from '../src/platform/settings/SettingsStore'
 import { MemoryStorageArea } from './fakes/MemoryStorageArea'
 import { SerialLocks } from './fakes/SerialLocks'
+import { sentForm } from './fakes/sentForm'
 
 const NOW = 1_000_000_000
 const HOUR_MS = 3_600_000
@@ -38,13 +39,15 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 function deferredFetch() {
   let answer: (response: Response) => void = () => undefined
-  const fetch = vi.fn(() => new Promise<Response>((resolve) => (answer = resolve)))
+  const fetch = vi.fn<typeof globalThis.fetch>(
+    () => new Promise<Response>((resolve) => (answer = resolve)),
+  )
   return { fetch, answer: (response: Response) => answer(response) }
 }
 
 async function refresherFor(
   stored: GithubTokenSet,
-  fetch = vi.fn().mockResolvedValue(jsonResponse(renewedTokens)),
+  fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(jsonResponse(renewedTokens)),
 ) {
   const area = new MemoryStorageArea()
   const store = new GithubTokenStore(new SettingsStore(() => area))
@@ -67,7 +70,7 @@ describe('GithubTokenRefresher.validToken', () => {
     const { fetch, refresher } = await refresherFor(expiringTokens)
 
     await expect(refresher.validToken()).resolves.toBe('ghu_new')
-    expect(new URLSearchParams(fetch.mock.calls[0]![1].body).get('refresh_token')).toBe('ghr_old')
+    expect(sentForm(fetch.mock.calls[0]![1]).get('refresh_token')).toBe('ghr_old')
   })
 
   it('persists the rotated refresh token and the new expiries', async () => {
@@ -122,7 +125,9 @@ describe('GithubTokenRefresher.validToken', () => {
   })
 
   it('forgets the connection when GitHub rejects the refresh token', async () => {
-    const fetch = vi.fn().mockResolvedValue(jsonResponse({ error: 'bad_refresh_token' }))
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(jsonResponse({ error: 'bad_refresh_token' }))
     const { store, refresher } = await refresherFor(expiringTokens, fetch)
 
     await expect(refresher.validToken()).resolves.toBe('')
@@ -144,7 +149,7 @@ describe('GithubTokenRefresher.validToken', () => {
   })
 
   it('keeps using the still valid token when the refresh fails on the network', async () => {
-    const fetch = vi.fn().mockRejectedValue(new Error('offline'))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockRejectedValue(new Error('offline'))
     const { store, refresher } = await refresherFor(expiringTokens, fetch)
 
     await expect(refresher.validToken()).resolves.toBe('ghu_old')
@@ -152,7 +157,7 @@ describe('GithubTokenRefresher.validToken', () => {
   })
 
   it('does not hand out the old token when the user disconnected during a failing refresh', async () => {
-    const fetch = vi.fn()
+    const fetch = vi.fn<typeof globalThis.fetch>()
     const { store, refresher } = await refresherFor(expiringTokens, fetch)
     fetch.mockImplementation(async () => {
       await store.disconnect()
@@ -164,7 +169,7 @@ describe('GithubTokenRefresher.validToken', () => {
 
   it('fails on the network error once the token has expired, but keeps the connection', async () => {
     const expiredTokens = { ...expiringTokens, accessTokenExpiresAt: NOW }
-    const fetch = vi.fn().mockRejectedValue(new Error('offline'))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockRejectedValue(new Error('offline'))
     const { store, refresher } = await refresherFor(expiredTokens, fetch)
 
     await expect(refresher.validToken()).rejects.toThrow('offline')
@@ -172,7 +177,7 @@ describe('GithubTokenRefresher.validToken', () => {
   })
 
   it('keeps the connection when GitHub answers the refresh with a server error', async () => {
-    const fetch = vi.fn().mockResolvedValue(jsonResponse({}, 502))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(jsonResponse({}, 502))
     const { store, refresher } = await refresherFor(expiringTokens, fetch)
 
     await expect(refresher.validToken()).resolves.toBe('ghu_old')
@@ -249,7 +254,7 @@ describe('GithubTokenRefresher.replacementFor', () => {
   })
 
   it('has no replacement when the refresh after a rejection fails on the network', async () => {
-    const fetch = vi.fn().mockRejectedValue(new Error('offline'))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockRejectedValue(new Error('offline'))
     const { store, refresher } = await refresherFor(validTokens, fetch)
 
     await expect(refresher.replacementFor('ghu_old')).resolves.toBe('')

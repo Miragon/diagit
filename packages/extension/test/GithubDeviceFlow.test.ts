@@ -2,13 +2,14 @@ import { DeviceFlowError } from '../src/git-hosts/github/DeviceFlowError'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GithubDeviceFlow, type DeviceCode } from '../src/git-hosts/github/GithubDeviceFlow'
 import { FetchError } from '../src/platform/messaging/HttpClient'
+import { sentForm } from './fakes/sentForm'
 
 function jsonResponse(body: unknown, ok = true): Response {
   return { ok, json: async () => body } as unknown as Response
 }
 
 function flowAnswering(...bodies: unknown[]) {
-  const fetch = vi.fn()
+  const fetch = vi.fn<typeof globalThis.fetch>()
   for (const body of bodies) {
     fetch.mockResolvedValueOnce(jsonResponse(body))
   }
@@ -62,7 +63,7 @@ describe('GithubDeviceFlow.pollForToken', () => {
   })
 
   it('turns the expiry durations of an expiring token into timestamps', async () => {
-    const fetch = vi.fn().mockResolvedValue(
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
       jsonResponse({
         access_token: 'ghu_abc',
         expires_in: 28800,
@@ -111,7 +112,7 @@ describe('GithubDeviceFlow.refresh', () => {
       accessToken: 'ghu_new',
       refreshToken: 'ghr_new',
     })
-    const body = new URLSearchParams(fetch.mock.calls[0]![1].body)
+    const body = sentForm(fetch.mock.calls[0]![1])
     expect(fetch.mock.calls[0]![0]).toBe('https://github.com/login/oauth/access_token')
     expect(body.get('grant_type')).toBe('refresh_token')
     expect(body.get('refresh_token')).toBe('ghr_old')
@@ -125,7 +126,9 @@ describe('GithubDeviceFlow.refresh', () => {
   })
 
   it('reports an HTTP failure of the token endpoint as a transport error', async () => {
-    const fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 })
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(new Response(null, { status: 503 }))
     const refresh = new GithubDeviceFlow(fetch).refresh('ghr_old')
     await expect(refresh).rejects.toBeInstanceOf(FetchError)
     await expect(refresh).rejects.not.toBeInstanceOf(DeviceFlowError)
@@ -139,7 +142,7 @@ describe('GithubDeviceFlow.fetchViewerLogin', () => {
   })
 
   it('returns an empty string when the request fails', async () => {
-    const fetch = vi.fn().mockResolvedValue(jsonResponse({}, false))
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(jsonResponse({}, false))
     await expect(new GithubDeviceFlow(fetch).fetchViewerLogin('gho_abc')).resolves.toBe('')
   })
 })
