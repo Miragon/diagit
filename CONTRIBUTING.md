@@ -237,8 +237,7 @@ npm run format     # prettier
   `test/fixtures/lint` in the same change (checked by `lintRulesFire.test.ts`).
 - **Dependencies** are pinned to exact versions. npm installs no version younger than 7 days
   (`min-release-age` in `.npmrc`) and runs a dependency's install script only if `allowScripts` in
-  `package.json` names it. Both need npm 11.16 or newer, which Node 24 ships; npm 10 from Node 22
-  ignores them. When `npm ci` stops on a new install script, decide
+  `package.json` names it. Both need npm 11.16 or newer, which ships with Node 24. When `npm ci` stops on a new install script, decide
   whether it may run and add it to `allowScripts`.
 - Every surface follows the Miragon design system. Colours come from the vendored
   tokens in `packages/extension/src/platform/theme/` as `--cd-ui-*` roles, never as raw values;
