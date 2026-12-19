@@ -57,7 +57,7 @@ or inside it, and none is `.only` or `.skip`. Logic a test needs goes into a nam
 one-off mock (`mockResolvedValueOnce`, `mockRejectedValueOnce`).
 
 Size limits in `packages/*/src` and `entrypoints` (`adr/0002-complexity-limits-as-a-regression-guard.md`):
-complexity 10, nesting depth 3, 6 parameters, 60 lines per function. When a limit fires, split the
+complexity 10, nesting depth 3, 6 parameters, 60 lines per function, 300 lines per file. When a limit fires, split the
 function; never raise the limit.
 
 Oxlint also runs the clean-code rules of its `unicorn`, `import` and `promise` plugins that the
