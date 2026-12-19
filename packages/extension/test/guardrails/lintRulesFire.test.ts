@@ -39,6 +39,10 @@ const EXPECTED_RULE_BY_FIXTURE: Readonly<Record<string, string>> = {
   'packages/bpmn-diff/src/top-level-function.ts': 'class-first(no-top-level-functions)',
   'packages/bpmn-diff/src/top-level-arrow.ts': 'class-first(no-top-level-functions)',
   'packages/extension/entrypoints/top-level-function.ts': 'class-first(no-top-level-functions)',
+  'packages/bpmn-diff/src/limits/complexity.ts': 'eslint(complexity)',
+  'packages/bpmn-diff/src/limits/max-depth.ts': 'eslint(max-depth)',
+  'packages/bpmn-diff/src/limits/max-params.ts': 'eslint(max-params)',
+  'packages/bpmn-diff/src/limits/max-lines-per-function.ts': 'eslint(max-lines-per-function)',
 }
 
 let workDir = ''

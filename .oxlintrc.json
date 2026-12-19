@@ -81,6 +81,19 @@
       }
     },
     {
+      // Size limits as a regression guard (adr/0002-complexity-limits-as-a-regression-guard.md).
+      "files": ["packages/*/src/**/*.ts", "packages/extension/entrypoints/**/*.ts"],
+      "rules": {
+        "complexity": ["error", 10],
+        "max-depth": ["error", 3],
+        "max-params": ["error", 6],
+        "max-lines-per-function": [
+          "error",
+          { "max": 60, "skipBlankLines": true, "skipComments": true }
+        ]
+      }
+    },
+    {
       // Classes first: behaviour lives in classes, pure helpers in a utils/ folder.
       "files": ["packages/*/src/**/*.ts", "packages/extension/entrypoints/**/*.ts"],
       "rules": {

@@ -56,6 +56,10 @@ Tests that test (Oxlint's vitest rules): every test asserts, with no `if`, terna
 or inside it, and none is `.only` or `.skip`. Logic a test needs goes into a named helper or a
 one-off mock (`mockResolvedValueOnce`, `mockRejectedValueOnce`).
 
+Size limits in `packages/*/src` and `entrypoints` (`adr/0002-complexity-limits-as-a-regression-guard.md`):
+complexity 10, nesting depth 3, 6 parameters, 60 lines per function. When a limit fires, split the
+function; never raise the limit.
+
 ## Browser automation
 
 Every automated browser run is headless or runs in the e2e container
