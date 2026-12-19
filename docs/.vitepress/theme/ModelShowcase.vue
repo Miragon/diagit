@@ -10,14 +10,18 @@ const held = ref(false)
 const reducedMotion = ref(true)
 onMounted(() => {
   reducedMotion.value = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reducedMotion.value) frame.value = 1
+  if (reducedMotion.value) {
+    frame.value = 1
+  }
 })
 const frame = ref(0)
 const cycling = computed(() => !reducedMotion.value && !chosen.value && !held.value)
 let tick: ReturnType<typeof setInterval> | undefined
 watch(cycling, (on) => {
   clearInterval(tick)
-  if (on) tick = setInterval(advance, 3000)
+  if (on) {
+    tick = setInterval(advance, 3000)
+  }
 })
 onBeforeUnmount(() => clearInterval(tick))
 
