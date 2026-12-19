@@ -1,9 +1,4 @@
-import type {
-  DiagramComparison,
-  DiagramDiff,
-  DiagramDiffer,
-  DiffableViewer,
-} from '../../notations/Notation'
+import type { DiagramDiffer, DiffableViewer } from '../../notations/Notation'
 import type { DiffLoaders } from '../../git-hosts/DiffSource'
 import type { PanelHandle } from '../../platform/page/HostPage'
 import type { ReportContext } from '../../platform/DiagitRepository'
@@ -13,15 +8,17 @@ import { filePathLabel } from '../../platform/utils/fileLabel'
 import { detectHostTheme } from '../../platform/utils/hostTheme'
 import { ZoomControls, type Zoomable } from '../../platform/ui/ZoomControls'
 import { AutoFit } from '../../platform/ui/AutoFit'
-import { WHOLE_FILE, type CodeDescription, type CodeFold } from '../../platform/ui/CodeFold'
-import { ChangeCode } from './ChangeCode'
+import type { CodeFold } from '../../platform/ui/CodeFold'
+import { ChangeCodeLink } from './ChangeCodeLink'
 import { DiffMarkersToggle } from './DiffMarkersToggle'
 import { ChangeControls } from './ChangeControls'
-import { ChangeNavigator } from './ChangeNavigator'
 import { DiffNotices } from './DiffNotices'
-import type { DiffPane } from './DiffPane'
 import { DiffSides } from './DiffSides'
-import { ViewerCanvas } from './ViewerCanvas'
+import { ModelVersions } from './ModelVersions'
+import { NearViewport } from './NearViewport'
+import { PlainView } from './PlainView'
+import { ShownChanges } from './ShownChanges'
+import { ViewSwitch, type ModelView } from './ViewSwitch'
 
 export interface DiffPanelOptions extends DiffLoaders {
   differ: DiagramDiffer
@@ -33,24 +30,12 @@ export interface DiffPanelOptions extends DiffLoaders {
   onOwnPage?: boolean
 }
 
-type ModelView = 'plain' | 'diff'
-type LoadedModel = PromiseSettledResult<string | null>
-
-const NO_CHANGES: DiagramComparison = {
-  diff: { added: [], removed: [], changed: [], moved: [] },
-  detail: () => null,
-}
-const ALL_CHANGES: CodeDescription = { title: 'All changes', details: ['Whole file'] }
-const CATEGORIES_BY_PRIORITY = ['added', 'removed', 'changed', 'moved'] as const
-const ONE_SCREEN_AROUND_THE_VIEWPORT = '100% 0px'
-
 export class DiffPanel implements PanelHandle, Zoomable {
   private readonly sides = new DiffSides(() => this.sidesChanged())
   private readonly oldPane = this.sides.oldPane
   private readonly newPane = this.sides.newPane
-  private readonly plainCanvas = new ViewerCanvas<DiffableViewer>()
-  private readonly plainButton = this.viewButton('Plain')
-  private readonly diffButton = this.viewButton('Diff')
+  private readonly plainView = new PlainView()
+  private readonly viewSwitch = new ViewSwitch()
   private readonly changeControls = new ChangeControls({
     steppedToChange: () => {
       this.autoFit?.userMovedView()
@@ -61,7 +46,7 @@ export class DiffPanel implements PanelHandle, Zoomable {
       this.showChangeCode()
     },
   })
-  private readonly changeCode = new ChangeCode()
+  private readonly changes = new ShownChanges(this.sides, this.changeControls)
   private readonly zoomControls = new ZoomControls(this, (view) => {
     if (!this.destroyed) {
       this.sides.followPanelView(view)
@@ -69,38 +54,26 @@ export class DiffPanel implements PanelHandle, Zoomable {
     }
   })
   private readonly diffGrid = h('div', { class: 'diagit-diff-grid' }, this.sides.elements)
-  private readonly plainGrid = h('div', { class: 'diagit-diff-grid' }, [
-    h('div', { class: 'diagit-diff-pane diagit-diff-single' }, [this.plainCanvas.element]),
-  ])
   private readonly diagramArea = h('div', { class: 'diagit-diff-area' }, [
     this.diffGrid,
-    this.plainGrid,
+    this.plainView.grid,
     this.zoomControls.element,
   ])
-  private readonly toolbar = h('div', { class: 'diagit-toolbar' }, [
-    h('div', { class: 'diagit-segmented', role: 'group', 'aria-label': 'View' }, [
-      this.plainButton,
-      this.diffButton,
-    ]),
-    this.changeControls.element,
-  ])
   private readonly root = h('div', { class: 'diagit-wrap diagit-diff-root' }, [
-    this.toolbar,
+    h('div', { class: 'diagit-toolbar' }, [this.viewSwitch.element, this.changeControls.element]),
     this.diagramArea,
   ])
   private readonly diffMarkersToggle = new DiffMarkersToggle(this.root)
+  private readonly nearViewport = new NearViewport(this.root)
+  private readonly codeLink: ChangeCodeLink | null
   private modelView: ModelView
-  private comparison: DiagramComparison | null = null
-  private stopFollowingCode: (() => void) | null = null
   private viewPickedByUser = false
-  private base: LoadedModel | null = null
-  private head: LoadedModel | null = null
+  private versions: ModelVersions | null = null
   private plainRendered = false
   private diffRendered = false
   private interactive = false
   private destroyed = false
   private autoFit: AutoFit | null = null
-  private viewportObserver: IntersectionObserver | null = null
   private detachFocusZoom: (() => void) | null = null
   private stopTrackingZoom: (() => void) | null = null
   private readonly finishedViews = new Set<ModelView>()
@@ -111,9 +84,7 @@ export class DiffPanel implements PanelHandle, Zoomable {
     this.notices = new DiffNotices(options.label, options.reportContext)
     this.modelView = options.hasNoOldVersion ? 'plain' : 'diff'
     this.changeControls.element.before(filePathLabel(options.filePath))
-    if (options.codeFold) {
-      this.showCodeOfChanges(options.codeFold)
-    }
+    this.codeLink = options.codeFold ? this.linkCode(options.codeFold) : null
     if (options.onOwnPage) {
       this.zoomControls.allowFullScreen(this.root)
     } else {
@@ -130,8 +101,7 @@ export class DiffPanel implements PanelHandle, Zoomable {
   mount(container: HTMLElement): this {
     container.append(this.root)
     this.root.dataset.cdTheme = detectHostTheme(this.root)
-    this.plainButton.addEventListener('click', () => this.pick('plain'))
-    this.diffButton.addEventListener('click', () => this.pick('diff'))
+    this.viewSwitch.onPick((view) => this.pick(view))
     this.changeControls.showLoading()
     this.show(this.modelView)
     this.autoFit = new AutoFit(this.diagramArea, () => this.visibleViewers())
@@ -139,24 +109,18 @@ export class DiffPanel implements PanelHandle, Zoomable {
       this.interactive = active
       this.applyInteractive()
     })
-    this.loadWhenNearViewport()
+    this.nearViewport.once(() => void this.load())
     return this
   }
 
-  private showCodeOfChanges(codeFold: CodeFold): void {
-    this.root.append(codeFold.element, this.changeCode.element)
-    codeFold.alsoControls(this.changeCode.element)
-    const stopFollowing = codeFold.onChange(() => this.showChangeCode())
-    const stopLeadingToComments = codeFold.onCommentsWanted(() => this.changeControls.showAll())
-    this.stopFollowingCode = () => {
-      stopFollowing()
-      stopLeadingToComments()
-    }
-    this.root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !this.zoomControls.isEnlarged) {
-        this.changeControls.showAll()
-      }
+  private linkCode(codeFold: CodeFold): ChangeCodeLink {
+    const link = new ChangeCodeLink(codeFold)
+    link.attach(this.root, {
+      codeChanged: () => this.showChangeCode(),
+      allChangesWanted: () => this.changeControls.showAll(),
+      isEnlarged: () => this.zoomControls.isEnlarged,
     })
+    return link
   }
 
   refit(): void {
@@ -183,14 +147,13 @@ export class DiffPanel implements PanelHandle, Zoomable {
 
   destroy(): void {
     this.destroyed = true
-    this.stopFollowingCode?.()
+    this.codeLink?.detach()
     this.stopTrackingZoom?.()
     this.stopTrackingZoom = null
     this.detachFocusZoom?.()
     this.autoFit?.stop()
     this.autoFit = null
-    this.viewportObserver?.disconnect()
-    this.viewportObserver = null
+    this.nearViewport.stop()
     this.destroyViewers()
     this.zoomControls.collapse()
     this.root.remove()
@@ -200,7 +163,8 @@ export class DiffPanel implements PanelHandle, Zoomable {
     if (this.destroyed) {
       return
     }
-    this.showChanges()
+    this.changes.refresh()
+    this.showChangeCode()
     if (this.modelView === 'diff') {
       this.fit()
       this.trackZoomLevel()
@@ -217,11 +181,10 @@ export class DiffPanel implements PanelHandle, Zoomable {
     this.modelView = view
     const isDiff = view === 'diff'
     this.diffGrid.style.display = isDiff ? '' : 'none'
-    this.plainGrid.style.display = isDiff ? 'none' : ''
+    this.plainView.grid.style.display = isDiff ? 'none' : ''
     this.changeControls.element.style.display = isDiff ? '' : 'none'
     this.diffMarkersToggle.element.hidden = !isDiff
-    this.diffButton.setAttribute('aria-pressed', String(isDiff))
-    this.plainButton.setAttribute('aria-pressed', String(!isDiff))
+    this.viewSwitch.select(view)
     if (isDiff) {
       void this.ensureDiffRendered()
     } else {
@@ -234,118 +197,56 @@ export class DiffPanel implements PanelHandle, Zoomable {
   }
 
   private showChangeCode(): void {
-    const codeFold = this.options.codeFold
-    if (!codeFold) {
-      return
-    }
     const listsChanges =
-      this.modelView === 'diff' && (this.comparison !== null || !this.finishedViews.has('diff'))
-    const { comparison } = this
-    const id = listsChanges && comparison ? this.changeControls.selectedId : null
-    if (id === null || !comparison) {
-      this.changeCode.hide()
-      codeFold.describe(listsChanges ? ALL_CHANGES : WHOLE_FILE)
-      codeFold.showCodeInPanel(false)
-      return
-    }
-    const shown = this.changeCode.showChange(
-      { id, category: this.categoryOf(id), detail: comparison.detail(id) },
-      codeFold.codeShown,
-    )
-    codeFold.describe(shown.description)
-    codeFold.showCodeInPanel(shown.replacesHostCode)
-  }
-
-  private categoryOf(id: string): keyof DiagramDiff {
-    return (
-      CATEGORIES_BY_PRIORITY.find((category) => this.comparison?.diff[category].includes(id)) ??
-      'changed'
-    )
+      this.modelView === 'diff' &&
+      (this.changes.comparison !== null || !this.finishedViews.has('diff'))
+    this.codeLink?.show(listsChanges, this.changes.comparison, () => this.changeControls.selectedId)
   }
 
   private allowHidingCodeWhileDiagramShows(): void {
     const stillLoading = !this.finishedViews.has(this.modelView)
     const showsDiagram = this.visibleViewers().some((viewer) => viewer !== null)
-    this.options.codeFold?.allowHiding(stillLoading || showsDiagram)
+    this.codeLink?.allowHiding(stillLoading || showsDiagram)
   }
 
   private trackZoomLevel(): void {
     this.stopTrackingZoom?.()
-    const viewer = this.modelView === 'diff' ? this.sides.leadingViewer : this.plainCanvas.viewer
-    if (!viewer) {
-      this.stopTrackingZoom = null
-      if (this.finishedViews.has(this.modelView)) {
-        this.zoomControls.hide()
-      } else {
-        this.zoomControls.showLoading()
-      }
-      return
-    }
-    const showLevel = () => this.zoomControls.showLevel(viewer.zoomLevel())
-    this.stopTrackingZoom = viewer.onViewChange(showLevel)
-    showLevel()
+    const viewer = this.modelView === 'diff' ? this.sides.leadingViewer : this.plainView.viewer
+    this.stopTrackingZoom = this.zoomControls.follow(viewer, this.finishedViews.has(this.modelView))
   }
 
   private visibleViewers(): (DiffableViewer | null)[] {
     return this.modelView === 'diff'
       ? this.sides.shownPanes.map((pane) => pane.viewer)
-      : [this.plainCanvas.viewer]
+      : [this.plainView.viewer]
   }
 
   private applyInteractive(): void {
-    for (const viewer of [this.oldPane.viewer, this.newPane.viewer, this.plainCanvas.viewer]) {
+    for (const viewer of [this.oldPane.viewer, this.newPane.viewer, this.plainView.viewer]) {
       viewer?.setInteractive(this.interactive)
     }
   }
 
-  private loadWhenNearViewport(): void {
-    this.viewportObserver = new IntersectionObserver(
-      (entries, observer) => {
-        if (!entries.some((entry) => entry.isIntersecting)) {
-          return
-        }
-        observer.disconnect()
-        void this.load()
-      },
-      { rootMargin: ONE_SCREEN_AROUND_THE_VIEWPORT },
-    )
-    this.viewportObserver.observe(this.root)
-  }
-
   private async load(): Promise<void> {
-    const { loadOld, loadNew } = this.options
-    const [oldModel, newModel] = await Promise.allSettled([
-      Promise.resolve().then(loadOld),
-      Promise.resolve().then(loadNew),
-    ])
+    const versions = await ModelVersions.load(this.options)
     if (this.destroyed) {
       return
     }
-    this.base = oldModel
-    this.head = newModel
-    const fallsBackToPlain =
-      !this.viewPickedByUser &&
-      !this.bothVersionsLoaded(oldModel, newModel) &&
-      !this.fileDeleted(oldModel, newModel)
+    this.versions = versions
+    const fallsBackToPlain = !this.viewPickedByUser && !versions.bothLoaded && !versions.fileDeleted
     this.show(fallsBackToPlain ? 'plain' : this.modelView)
   }
 
-  private fileDeleted(oldModel: LoadedModel, newModel: LoadedModel): boolean {
-    const oldVersionLoaded = oldModel.status === 'fulfilled' && !!oldModel.value
-    const newVersionMissing = newModel.status === 'fulfilled' && newModel.value === null
-    return oldVersionLoaded && newVersionMissing
-  }
-
   private async ensureDiffRendered(): Promise<void> {
-    if (this.diffRendered || this.destroyed || !this.base || !this.head) {
+    if (this.diffRendered || this.destroyed || !this.versions) {
       return
     }
     this.diffRendered = true
-    const { base, head } = this
+    const { versions } = this
     const [, , comparison] = await Promise.all([
-      this.renderPane(this.oldPane, base, 'not in source'),
-      this.renderPane(this.newPane, head, 'deleted'),
-      this.computeDiff(base, head),
+      this.oldPane.renderVersion(versions.base, this.options.differ, 'not in source', this.notices),
+      this.newPane.renderVersion(versions.head, this.options.differ, 'deleted', this.notices),
+      versions.compare(this.options.differ),
     ])
     if (this.destroyed) {
       this.destroyViewers()
@@ -355,28 +256,12 @@ export class DiffPanel implements PanelHandle, Zoomable {
     if (this.oldPane.viewer || this.newPane.viewer) {
       this.options.onRendered?.()
     }
-    this.showComparison(comparison, base, head)
+    this.changes.show(comparison, versions.bothLoaded)
     this.revealDiff()
   }
 
-  private showComparison(
-    comparison: DiagramComparison | null,
-    base: LoadedModel,
-    head: LoadedModel,
-  ): void {
-    if (!comparison) {
-      this.changeControls.showDiffUnavailable()
-    } else if (this.bothVersionsLoaded(base, head)) {
-      this.comparison = comparison
-      this.showDiff(comparison.diff)
-    } else {
-      this.changeControls.clear()
-    }
-  }
-
   private revealDiff(): void {
-    this.oldPane.reveal()
-    this.newPane.reveal()
+    this.sides.reveal()
     this.finishedViews.add('diff')
     if (this.modelView === 'diff') {
       this.fit()
@@ -386,57 +271,24 @@ export class DiffPanel implements PanelHandle, Zoomable {
     this.showChangeCode()
   }
 
-  private showDiff(diff: DiagramDiff): void {
-    this.oldPane.showDiff(diff)
-    this.newPane.showDiff(diff)
-    this.showChanges()
-  }
-
-  private showChanges(): void {
-    if (!this.comparison) {
-      return
-    }
-    const diff = this.sides.changesShown(this.comparison.diff)
-    const viewers = this.sides.shownPanes.map((pane) => pane.viewer)
-    this.changeControls.showDiff(diff, ChangeNavigator.forDiff(diff, viewers))
-    this.showChangeCode()
-  }
-
-  private bothVersionsLoaded(oldModel: LoadedModel, newModel: LoadedModel): boolean {
-    return [oldModel, newModel].every((model) => model.status === 'fulfilled' && !!model.value)
-  }
-
-  private async renderPane(pane: DiffPane, model: LoadedModel, emptyLabel: string): Promise<void> {
-    if (model.status === 'rejected') {
-      pane.showFailure(this.notices.notLoaded(pane.side, model.reason))
-    } else {
-      await pane.render(this.options.differ, model.value, emptyLabel, this.notices)
-    }
-  }
-
   private async ensurePlainRendered(): Promise<void> {
-    if (this.plainRendered || this.destroyed || !this.head) {
+    if (this.plainRendered || this.destroyed || !this.versions) {
       return
     }
     this.plainRendered = true
-    if (this.head.status === 'rejected') {
-      this.plainCanvas.showFailure(this.notices.notLoaded('new', this.head.reason))
+    const { head } = this.versions
+    if (head.status === 'rejected') {
+      this.plainView.showFailure(this.notices.notLoaded('new', head.reason))
       this.finishedViews.add('plain')
       this.allowHidingCodeWhileDiagramShows()
       return
     }
-    const { differ } = this.options
-    const viewer = await this.plainCanvas.render(
-      (canvas, xml) => differ.createViewer(canvas, xml),
-      this.head.value,
-      'No current model (file deleted).',
-      (err) => this.notices.notRendered('new', err),
-    )
+    const viewer = await this.plainView.render(head.value, this.options.differ, this.notices)
     if (this.destroyed) {
-      this.plainCanvas.destroy()
+      this.plainView.destroy()
       return
     }
-    this.plainCanvas.reveal()
+    this.plainView.reveal()
     this.finishedViews.add('plain')
     this.applyInteractive()
     if (viewer) {
@@ -449,30 +301,8 @@ export class DiffPanel implements PanelHandle, Zoomable {
     this.allowHidingCodeWhileDiagramShows()
   }
 
-  private async computeDiff(
-    oldModel: LoadedModel,
-    newModel: LoadedModel,
-  ): Promise<DiagramComparison | null> {
-    if (oldModel.status === 'rejected' || newModel.status === 'rejected') {
-      return null
-    }
-    if (!oldModel.value || !newModel.value) {
-      return NO_CHANGES
-    }
-    try {
-      return await this.options.differ.compare(oldModel.value, newModel.value)
-    } catch {
-      return null
-    }
-  }
-
   private destroyViewers(): void {
-    this.oldPane.destroy()
-    this.newPane.destroy()
-    this.plainCanvas.destroy()
-  }
-
-  private viewButton(text: string): HTMLButtonElement {
-    return h('button', { type: 'button', text })
+    this.sides.destroy()
+    this.plainView.destroy()
   }
 }

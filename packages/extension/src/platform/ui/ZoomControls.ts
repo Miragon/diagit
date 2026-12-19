@@ -15,6 +15,10 @@ interface ZoomedViewer {
   zoomLevel(): number | null
 }
 
+interface FollowedViewer extends ZoomedViewer {
+  onViewChange(listener: () => void): () => void
+}
+
 export type PanelView = 'inline' | 'expanded' | 'fullScreen'
 export type LargerView = Exclude<PanelView, 'inline'>
 
@@ -137,6 +141,25 @@ export class ZoomControls {
 
   collapse(): void {
     this.expandDialog?.close()
+  }
+
+  /**
+   * Shows the zoom level of the viewer and keeps it current; without a viewer, shows loading
+   * until the view is finished, then nothing. Returns how to stop following, if it follows.
+   */
+  follow(viewer: FollowedViewer | null, finished: boolean): (() => void) | null {
+    if (!viewer) {
+      if (finished) {
+        this.hide()
+      } else {
+        this.showLoading()
+      }
+      return null
+    }
+    const showLevel = () => this.showLevel(viewer.zoomLevel())
+    const stopFollowing = viewer.onViewChange(showLevel)
+    showLevel()
+    return stopFollowing
   }
 
   showLoading(): void {

@@ -50,6 +50,24 @@ export class DiffSides {
     }
   }
 
+  showDiff(diff: DiagramDiff): void {
+    for (const pane of this.panes) {
+      pane.showDiff(diff)
+    }
+  }
+
+  reveal(): void {
+    for (const pane of this.panes) {
+      pane.reveal()
+    }
+  }
+
+  destroy(): void {
+    for (const pane of this.panes) {
+      pane.destroy()
+    }
+  }
+
   changesShown(diff: DiagramDiff): DiagramDiff {
     return this.shown === 'both' ? diff : this.paneOf(this.shown).changesOn(diff)
   }

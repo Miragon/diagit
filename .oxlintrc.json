@@ -216,13 +216,6 @@
       }
     },
     {
-      // DiffPanel holds 438 lines of code; splitting the central diff view is a change of its own.
-      "files": ["packages/extension/src/views/diff-viewer/DiffPanel.ts"],
-      "rules": {
-        "max-lines": "off"
-      }
-    },
-    {
       // Classes first: behaviour lives in classes, pure helpers in a utils/ folder.
       "files": ["packages/*/src/**/*.ts", "packages/extension/entrypoints/**/*.ts"],
       "rules": {

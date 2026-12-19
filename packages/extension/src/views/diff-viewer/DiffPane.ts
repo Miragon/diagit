@@ -2,11 +2,11 @@ import type { DiagramDiff, DiagramDiffer, DiffableViewer } from '../../notations
 import { Maximize, Maximize2 } from 'lucide'
 import { h } from '../../platform/utils/dom'
 import { lucideIcon } from '../../platform/utils/lucideIcon'
-import type { NoticeDetails } from '../../platform/ui/Notice'
 import type { LargerView } from '../../platform/ui/ZoomControls'
 import type { DiffNotices } from './DiffNotices'
 import { MARKER } from './markers'
 import { SIDE_LABEL, type DiffSide } from './sides'
+import type { LoadedModel } from './ModelVersions'
 import { ViewerCanvas } from './ViewerCanvas'
 
 type ChangeCategory = keyof DiagramDiff
@@ -57,22 +57,23 @@ export class DiffPane {
     )
   }
 
-  render(
+  /** Renders its version of the file, or the notice why it could not be loaded. */
+  async renderVersion(
+    model: LoadedModel,
     differ: DiagramDiffer,
-    xml: string | null,
     emptyLabel: string,
     notices: DiffNotices,
-  ): Promise<DiffableViewer | null> {
-    return this.canvas.render(
+  ): Promise<void> {
+    if (model.status === 'rejected') {
+      this.canvas.showFailure(notices.notLoaded(this.side, model.reason))
+      return
+    }
+    await this.canvas.render(
       (canvas, source) => differ.createViewer(canvas, source),
-      xml,
+      model.value,
       emptyLabel,
       (err) => notices.notRendered(this.side, err),
     )
-  }
-
-  showFailure(failure: NoticeDetails): void {
-    this.canvas.showFailure(failure)
   }
 
   reveal(): void {
