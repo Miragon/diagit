@@ -60,6 +60,10 @@ Size limits in `packages/*/src` and `entrypoints` (`adr/0002-complexity-limits-a
 complexity 10, nesting depth 3, 6 parameters, 60 lines per function. When a limit fires, split the
 function; never raise the limit.
 
+Oxlint also runs the clean-code rules of its `unicorn`, `import` and `promise` plugins that the
+code meets today (listed in `.oxlintrc.json`, each with a fixture under
+`test/fixtures/lint/rules/<plugin>/<rule>.ts`). A new rule gets a fixture there.
+
 `npm run lint` is type-aware (oxlint-tsgolint): every promise is awaited, returned, or handled with
 `void` and a `.catch`, and a method passed on without its object is declared as a function property.
 

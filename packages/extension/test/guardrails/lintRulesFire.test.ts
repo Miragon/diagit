@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdtempSync, rmSync } from 'node:fs'
+import { cpSync, globSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
  * under test/fixtures/lint plants one violation, at a path that mirrors the repository so the
  * path-based rules apply. The fixtures are linted with the real .oxlintrc.json in a temporary copy,
  * and each must report exactly its rule. The `-allowed` fixtures prove an exception and stay clean.
+ * A fixture at `rules/<plugin>/<rule>.<ext>` must report `<plugin>(<rule>)`.
  */
 const REPOSITORY_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 const FIXTURES = join(REPOSITORY_ROOT, 'test', 'fixtures', 'lint')
@@ -21,7 +22,17 @@ interface Diagnostic {
   readonly filename: string
 }
 
+const NAMED_BY_PATH = /^rules\/([^/]+)\/([^/.]+)\./
+
+function ruleNamedByPath(fixture: string): [string, string] {
+  const [, plugin, rule] = NAMED_BY_PATH.exec(fixture) ?? []
+  return [fixture, `${plugin}(${rule})`]
+}
+
+const RULE_FIXTURES = globSync('rules/*/*', { cwd: FIXTURES }).map(ruleNamedByPath)
+
 const EXPECTED_RULE_BY_FIXTURE: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(RULE_FIXTURES),
   'misc/curly.ts': 'eslint(curly)',
   'misc/curly.vue': 'eslint(curly)',
   'misc/max-classes-per-file.ts': 'eslint(max-classes-per-file)',
