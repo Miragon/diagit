@@ -46,7 +46,17 @@ export class SemanticSignature {
       return '__cycle__'
     }
     seen.add(node)
+    const out = this.serializeObject(node, diagramElements, seen, depth)
+    seen.delete(node)
+    return out
+  }
 
+  private serializeObject(
+    node: any,
+    diagramElements: DiagramElements,
+    seen: Set<object>,
+    depth: number,
+  ): Record<string, any> {
     const out: Record<string, any> = {}
     if (node.$type) {
       out.__type = node.$type
@@ -66,8 +76,6 @@ export class SemanticSignature {
     if (foreignAttributes.length > 0) {
       out.$attrs = foreignAttributes
     }
-
-    seen.delete(node)
     return out
   }
 

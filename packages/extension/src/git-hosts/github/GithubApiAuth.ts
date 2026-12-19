@@ -3,7 +3,7 @@ import { FetchError } from '../../platform/messaging/HttpClient'
 import type { NoticeAction } from '../../platform/ui/Notice'
 import type { ErrorHelp } from '../DiffSource'
 import type { AuthPolicy, PageUrl } from '../GitHost'
-import { rateLimitHelp } from '../utils/rateLimitHelp'
+import { rateLimitHelp, type RateLimitHelp } from '../utils/rateLimitHelp'
 import { GITHUB_APP_INSTALL_URL } from './GithubDeviceFlow'
 import type { GithubRoutes } from './GithubRoutes'
 import type { GithubTokenRefresher } from './GithubTokenRefresher'
@@ -70,16 +70,23 @@ export class GithubApiAuth implements AuthPolicy {
       return rateLimit ? { tone: 'warning', ...rateLimit } : this.enterpriseHelp(location, status)
     }
     const connected = await this.store.token().then(Boolean, () => false)
-    if (rateLimit) {
-      return connected
-        ? { tone: 'warning', ...rateLimit }
-        : {
-            tone: 'warning',
-            title: rateLimit.title,
-            body: `${rateLimit.body} ${RAISE_RATE_LIMIT}`,
-            action: CONNECT_GITHUB,
-          }
-    }
+    return rateLimit
+      ? this.rateLimitedHelp(rateLimit, connected)
+      : this.statusHelp(status, connected)
+  }
+
+  private rateLimitedHelp(rateLimit: RateLimitHelp, connected: boolean): ErrorHelp {
+    return connected
+      ? { tone: 'warning', ...rateLimit }
+      : {
+          tone: 'warning',
+          title: rateLimit.title,
+          body: `${rateLimit.body} ${RAISE_RATE_LIMIT}`,
+          action: CONNECT_GITHUB,
+        }
+  }
+
+  private statusHelp(status: number | undefined, connected: boolean): ErrorHelp {
     switch (status) {
       case 401:
         return {

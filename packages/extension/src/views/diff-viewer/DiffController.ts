@@ -72,23 +72,33 @@ export class DiffController {
       this.unrecognizedNotices.removeAll()
       return
     }
-    let blocks: DiffFileBlock[]
+    const blocks = await this.collectBlocks(pageKey)
+    if (!blocks || !this.isShowing(pageKey)) {
+      return
+    }
+    this.mountNewBlocks(blocks, pageKey)
+    await this.flagUnrecognizedFiles(location, document)
+  }
+
+  // The file blocks of the page, or null after the failure was shown or logged.
+  private async collectBlocks(pageKey: string): Promise<DiffFileBlock[] | null> {
+    const { location, document } = this.page
     try {
-      blocks = await this.source.collect(location, document)
+      return await this.source.collect(location, document)
     } catch (err) {
       if (!this.isShowing(pageKey)) {
-        return
+        return null
       }
       if (err instanceof DiffDataError) {
         this.showErrors(err, pageKey)
       } else {
         console.error('[diagit] failed to load diff data', err)
       }
-      return
+      return null
     }
-    if (!this.isShowing(pageKey)) {
-      return
-    }
+  }
+
+  private mountNewBlocks(blocks: readonly DiffFileBlock[], pageKey: string): void {
     for (const block of blocks) {
       const differ = this.differFor(block)
       if (!differ || this.wasReplacedByHost(block)) {
@@ -101,7 +111,6 @@ export class DiffController {
       this.mounting.add(block.fileRoot)
       void this.mount(block, differ, pageKey).finally(() => this.mounting.delete(block.fileRoot))
     }
-    await this.flagUnrecognizedFiles(location, document)
   }
 
   private async flagUnrecognizedFiles(location: Location, doc: Document): Promise<void> {

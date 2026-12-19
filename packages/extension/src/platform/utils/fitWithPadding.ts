@@ -19,25 +19,21 @@ interface Viewbox extends ViewboxBox {
 
 const NEVER_ENLARGE_PAST = 1
 
+interface Size {
+  width: number
+  height: number
+}
+
 export function fitWithPadding(canvas: FitCanvas, pad = 48): void {
   canvas.resized()
   const viewbox = canvas.viewbox()
   const content = viewbox?.inner
   const viewport = viewbox?.outer
-  if (!content?.width || !content?.height || !viewport?.width || !viewport?.height) {
+  if (!hasArea(content) || !hasArea(viewport)) {
     return
   }
 
-  const scaleWithPadding = (padding: number) =>
-    Math.min(
-      NEVER_ENLARGE_PAST,
-      (viewport.width - padding * 2) / content.width,
-      (viewport.height - padding * 2) / content.height,
-    )
-  let scale = scaleWithPadding(pad)
-  if (scale <= 0) {
-    scale = scaleWithPadding(0)
-  }
+  const scale = fittingScale(content, viewport, pad)
   const containerIsMeasurable = Number.isFinite(scale) && scale > 0
   if (!containerIsMeasurable) {
     return
@@ -51,4 +47,21 @@ export function fitWithPadding(canvas: FitCanvas, pad = 48): void {
     return
   }
   canvas.viewbox({ x, y, width, height })
+}
+
+function hasArea<T extends Size>(size: T | undefined): size is T {
+  return Boolean(size?.width && size.height)
+}
+
+// The scale that fits the content with `pad` around it, or without padding when the padding
+// alone would fill the viewport.
+function fittingScale(content: Size, viewport: Size, pad: number): number {
+  const scaleWithPadding = (padding: number) =>
+    Math.min(
+      NEVER_ENLARGE_PAST,
+      (viewport.width - padding * 2) / content.width,
+      (viewport.height - padding * 2) / content.height,
+    )
+  const scale = scaleWithPadding(pad)
+  return scale <= 0 ? scaleWithPadding(0) : scale
 }
