@@ -34,7 +34,7 @@ independently of the extension that renders it.
 # quality gates
 npm test               # unit + DOM-component tests (vitest)
 npm run typecheck
-npm run lint
+npm run lint       # Oxlint, the only linter (adr/0001-oxlint-as-the-only-linter.md)
 npm run lint:deps      # architecture guardrail (dependency-cruiser)
 npm run knip           # unused files, exports & dependencies (knip)
 
@@ -230,8 +230,15 @@ npm run format     # prettier
   testable diff core. The layering is enforced by dependency-cruiser in both
   packages (`npm run lint:deps`).
 - **Classes first**: behaviour lives in classes; pure helpers go to a `utils/`
-  folder. ESLint rejects top-level functions anywhere else.
-- **Dependencies** are pinned to exact versions.
+  folder. Oxlint rejects top-level functions anywhere else (JS plugin in
+  `config/oxlint-plugins/`).
+- Lint rules live in `.oxlintrc.json`. No inline disable comment (a test fails on it); an
+  exception goes into `.oxlintrc.json` with its reason. A new rule or exception gets a fixture in
+  `guardrails/fixtures/lint` in the same change (checked by `lintRulesFire.test.ts`).
+- **Dependencies** are pinned to exact versions. npm installs no version younger than 7 days
+  (`min-release-age` in `.npmrc`) and runs a dependency's install script only if `allowScripts` in
+  `package.json` names it. Both need npm 12. When `npm ci` stops on a new install script, decide
+  whether it may run and add it to `allowScripts`.
 - Every surface follows the Miragon design system. Colours come from the vendored
   tokens in `packages/extension/src/platform/theme/` as `--cd-ui-*` roles, never as raw values;
   the git host only decides light or dark. CI checks this with brand-lint (job `brand`). Details

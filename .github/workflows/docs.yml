@@ -36,6 +36,8 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
 
+      - run: npm install -g npm@12.2.3
+
       - run: npm ci
         working-directory: docs
 

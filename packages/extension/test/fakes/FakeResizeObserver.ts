@@ -8,7 +8,7 @@ export class FakeResizeObserver {
 
   static resizeAll(): void {
     for (const observer of FakeResizeObserver.instances) {
-      observer.callback([], observer as unknown as ResizeObserver)
+      observer.resize()
     }
   }
 
@@ -26,5 +26,9 @@ export class FakeResizeObserver {
 
   disconnect(): void {
     this.observed.clear()
+  }
+
+  resize(): void {
+    this.callback([], this as unknown as ResizeObserver)
   }
 }

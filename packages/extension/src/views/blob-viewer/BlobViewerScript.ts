@@ -16,7 +16,7 @@ interface BlobHost extends GitHost {
 export class BlobViewerScript {
   constructor(
     private readonly host: BlobHost,
-    private readonly group: BlobScriptGroup,
+    group: BlobScriptGroup,
     private readonly notations: readonly Notation[],
   ) {
     const misplaced = notations.find((notation) => notation.descriptor.scriptGroup !== group)

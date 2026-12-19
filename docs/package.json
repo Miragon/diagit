@@ -26,5 +26,9 @@
     "vitepress-plugin-mermaid": {
       "mermaid": "$mermaid"
     }
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "fsevents": false
   }
 }
