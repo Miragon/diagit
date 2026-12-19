@@ -19,7 +19,7 @@ function answering(status: number, text = '{"sha":"abc"}') {
       ({
         ok: status < 400,
         status,
-        url: String(url),
+        url: url instanceof Request ? url.url : String(url),
         headers: new Headers(),
         text: async () => text,
       }) as Response,

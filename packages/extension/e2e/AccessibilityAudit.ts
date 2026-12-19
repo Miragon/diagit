@@ -22,7 +22,7 @@ export class AccessibilityAudit {
       selector,
       WCAG_AA,
     )) as AxeResults
-    return results.violations.map(AccessibilityAudit.describe)
+    return results.violations.map((violation) => AccessibilityAudit.describe(violation))
   }
 
   /** Audits the whole page of an extension tab, which a test reaches only through BiDi. */
@@ -31,7 +31,7 @@ export class AccessibilityAudit {
     const run = `axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(WCAG_AA)} } })
       .then((results) => JSON.stringify(results.violations))`
     const violations = JSON.parse(await tab.text(run, { awaitPromise: true })) as Result[]
-    return violations.map(AccessibilityAudit.describe)
+    return violations.map((violation) => AccessibilityAudit.describe(violation))
   }
 
   static async useTheme(hostSelector: string, theme: 'light' | 'dark'): Promise<void> {

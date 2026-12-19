@@ -84,7 +84,10 @@ export class BackgroundWorker {
     if (!HANDLED_REQUESTS.has(message?.type)) {
       return false
     }
-    this.respond(message, sender).then(sendResponse)
+    this.respond(message, sender).then(sendResponse, (err) => {
+      console.error('[diagit] could not answer a request from a page', err)
+      sendResponse(undefined)
+    })
     return KEEP_CHANNEL_OPEN_FOR_ASYNC_RESPONSE
   }
 

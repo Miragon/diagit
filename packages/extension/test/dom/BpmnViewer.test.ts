@@ -5,7 +5,7 @@ import { e2eModel, unreadableModel } from '../fixtures/modelFixtures'
 
 // happy-dom has no SVGTransformList.consolidate, which bpmn-js needs to draw anything.
 function polyfillTransformListConsolidate(): void {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'g') as SVGGElement
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'g')
   const transformListPrototype = Object.getPrototypeOf(svg.transform.baseVal) as {
     consolidate?: () => unknown
   }

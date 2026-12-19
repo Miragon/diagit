@@ -12,7 +12,10 @@ import type {
 export class BackgroundClient implements HttpClient {
   async fetchText(url: string): Promise<string> {
     const request: FetchTextRequest = { type: 'fetchText', url }
-    const response = (await browser.runtime.sendMessage(request)) as FetchTextResponse | undefined
+    const response = await browser.runtime.sendMessage<
+      FetchTextRequest,
+      FetchTextResponse | undefined
+    >(request)
     if (!response) {
       throw new Error('No response from background worker')
     }

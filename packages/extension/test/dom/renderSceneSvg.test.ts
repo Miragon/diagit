@@ -15,7 +15,7 @@ function exportedSvg(): SVGSVGElement {
 }
 
 function sceneWithBackground(viewBackgroundColor?: string): ExportSceneData {
-  return { elements: [], appState: { viewBackgroundColor } } as unknown as ExportSceneData
+  return { elements: [], appState: { viewBackgroundColor } }
 }
 
 function exportedCanvasBackground(): unknown {
@@ -26,7 +26,7 @@ function exportedCanvasBackground(): unknown {
 describe('renderSceneSvg', () => {
   beforeEach(() => {
     vi.mocked(exportScene).mockReset()
-    vi.mocked(exportScene).mockResolvedValue(exportedSvg() as never)
+    vi.mocked(exportScene).mockResolvedValue(exportedSvg())
   })
 
   it('leaves the default white background transparent, so the diagram blends into the host', async () => {
