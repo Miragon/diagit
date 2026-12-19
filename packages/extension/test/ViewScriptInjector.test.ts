@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ViewScriptInjector, type ScriptExecutor } from '../src/background/ViewScriptInjector'
 
-function injectorWith(executeScript: ReturnType<typeof vi.fn>) {
-  return new ViewScriptInjector(['github-pr'], () => ({ executeScript }) as ScriptExecutor)
+function injectorWith(executeScript: ScriptExecutor['executeScript']) {
+  return new ViewScriptInjector(['github-pr'], () => ({ executeScript }))
 }
 
 describe('ViewScriptInjector', () => {
   it('loads a known view script into the requesting tab', async () => {
-    const executeScript = vi.fn().mockResolvedValue([])
+    const executeScript = vi.fn<ScriptExecutor['executeScript']>().mockResolvedValue([])
 
     expect(await injectorWith(executeScript).inject(7, 'github-pr')).toBe(true)
     expect(executeScript).toHaveBeenCalledWith({
@@ -17,7 +17,7 @@ describe('ViewScriptInjector', () => {
   })
 
   it('refuses unknown scripts and requests without a tab', async () => {
-    const executeScript = vi.fn()
+    const executeScript = vi.fn<ScriptExecutor['executeScript']>()
     const injector = injectorWith(executeScript)
 
     expect(await injector.inject(7, '../../evil')).toBe(false)
@@ -28,7 +28,7 @@ describe('ViewScriptInjector', () => {
 
 describe('ViewScriptInjector.injectRouter', () => {
   it('loads the view router into the tab', async () => {
-    const executeScript = vi.fn().mockResolvedValue([])
+    const executeScript = vi.fn<ScriptExecutor['executeScript']>().mockResolvedValue([])
 
     await injectorWith(executeScript).injectRouter(7)
 
@@ -39,7 +39,9 @@ describe('ViewScriptInjector.injectRouter', () => {
   })
 
   it('settles quietly when the tab refuses the script', async () => {
-    const executeScript = vi.fn().mockRejectedValue(new Error('Frame with ID 0 was removed.'))
+    const executeScript = vi
+      .fn<ScriptExecutor['executeScript']>()
+      .mockRejectedValue(new Error('Frame with ID 0 was removed.'))
 
     await expect(injectorWith(executeScript).injectRouter(7)).resolves.toBeUndefined()
   })

@@ -9,9 +9,9 @@ function mountedToast(overrides: Partial<ToastOptions> = {}) {
     body: 'A star helps other teams find it.',
     actions: [
       { label: 'Star on GitHub', icon: Star, variant: 'secondary', url: 'https://github.com/x' },
-      { label: 'Later', variant: 'primary', onClick: vi.fn() },
+      { label: 'Later', variant: 'primary', onClick: vi.fn<() => void>() },
     ],
-    onClose: vi.fn(),
+    onClose: vi.fn<ToastOptions['onClose']>(),
     ...overrides,
   }
   const container = document.createElement('div')

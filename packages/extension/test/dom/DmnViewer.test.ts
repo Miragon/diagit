@@ -72,7 +72,7 @@ describe('DmnViewer', () => {
   it('follows the viewbox of the DRD it shows', async () => {
     const drd = drdView(0.75)
     const { viewer } = await dmnViewerShowing(drd)
-    const listener = vi.fn()
+    const listener = vi.fn<() => void>()
 
     viewer.onViewChange(listener)
     drd.eventBus.fire('canvas.viewbox.changed')
@@ -85,7 +85,7 @@ describe('DmnViewer', () => {
     const firstDrd = drdView(1)
     const secondDrd = drdView(0.5)
     const { viewer, switchTo } = await dmnViewerShowing(firstDrd)
-    const listener = vi.fn()
+    const listener = vi.fn<() => void>()
     viewer.onViewChange(listener)
 
     switchTo(decisionTableView)
@@ -104,7 +104,7 @@ describe('DmnViewer', () => {
   it('stops following views and viewboxes once unsubscribed', async () => {
     const drd = drdView(1)
     const { viewer, switchTo } = await dmnViewerShowing(drd)
-    const listener = vi.fn()
+    const listener = vi.fn<() => void>()
 
     viewer.onViewChange(listener)()
     drd.eventBus.fire('canvas.viewbox.changed')

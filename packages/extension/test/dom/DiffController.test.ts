@@ -13,7 +13,9 @@ import { MemoryStorageArea } from '../fakes/MemoryStorageArea'
 
 vi.mock('wxt/browser', () => ({
   browser: {
-    runtime: { sendMessage: vi.fn(() => Promise.resolve(true)) },
+    runtime: {
+      sendMessage: vi.fn<typeof browser.runtime.sendMessage>(() => Promise.resolve(true)),
+    },
     extension: { inIncognitoContext: false },
   },
 }))

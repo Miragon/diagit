@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { SideSwitch } from '../../src/views/diff-viewer/SideSwitch'
+import type { DiffSide } from '../../src/views/diff-viewer/sides'
 
 function sideSwitch() {
-  const onPick = vi.fn()
+  const onPick = vi.fn<(side: DiffSide) => void>()
   const control = new SideSwitch(onPick)
   const button = (name: string) =>
     [...control.element.querySelectorAll('button')].find((b) => b.textContent === name)!

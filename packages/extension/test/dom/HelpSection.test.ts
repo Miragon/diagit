@@ -42,7 +42,7 @@ describe('HelpSection', () => {
   })
 
   it('copies the debug info to the clipboard', async () => {
-    const writeText = vi.fn(() => Promise.resolve())
+    const writeText = vi.fn<Clipboard['writeText']>(() => Promise.resolve())
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const page = mountedSection()
 

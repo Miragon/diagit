@@ -2,7 +2,7 @@ import { exportScene, type ExportSceneData } from '@excalidraw/utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderSceneSvg } from '../../src/notations/excalidraw/utils/renderSceneSvg'
 
-vi.mock('@excalidraw/utils', () => ({ exportScene: vi.fn() }))
+vi.mock('@excalidraw/utils', () => ({ exportScene: vi.fn<typeof exportScene>() }))
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 

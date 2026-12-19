@@ -11,7 +11,7 @@ function canvasOfSize(width: number, height: number): HTMLElement {
   const canvas = document.createElement('div')
   vi.spyOn(canvas, 'clientWidth', 'get').mockReturnValue(width)
   vi.spyOn(canvas, 'clientHeight', 'get').mockReturnValue(height)
-  canvas.setPointerCapture = vi.fn()
+  canvas.setPointerCapture = vi.fn<HTMLElement['setPointerCapture']>()
   return canvas
 }
 
@@ -46,7 +46,7 @@ describe('ExcalidrawViewer', () => {
     const canvas = canvasOfSize(600, 400)
     await renderImageOfSize(canvas, 200, 100)
     const viewer = await ExcalidrawViewer.create(canvas, SCENE)
-    const listener = vi.fn()
+    const listener = vi.fn<() => void>()
 
     const unsubscribe = viewer.onViewChange(listener)
     viewer.zoomBy(2)

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { HostAccess, type BrowserAccessApi } from '../src/git-hosts/self-hosted/HostAccess'
 import { ScriptRegistrar, type ScriptingApi } from '../src/git-hosts/self-hosted/ScriptRegistrar'
 import { SelfHostedHostStore } from '../src/git-hosts/self-hosted/SelfHostedHostStore'
@@ -32,7 +32,7 @@ class FakeScripting implements ScriptingApi {
 
 let storage: MemoryStorageArea
 let scripting: FakeScripting
-let browserApi: BrowserAccessApi & { tabs: { reload: ReturnType<typeof vi.fn> } }
+let browserApi: BrowserAccessApi & { tabs: { reload: Mock<BrowserAccessApi['tabs']['reload']> } }
 let store: SelfHostedHostStore
 let access: HostAccess
 
@@ -40,8 +40,13 @@ beforeEach(() => {
   storage = new MemoryStorageArea()
   scripting = new FakeScripting()
   browserApi = {
-    permissions: { contains: vi.fn().mockResolvedValue(true) },
-    tabs: { query: vi.fn().mockResolvedValue([]), reload: vi.fn().mockResolvedValue(undefined) },
+    permissions: {
+      contains: vi.fn<BrowserAccessApi['permissions']['contains']>().mockResolvedValue(true),
+    },
+    tabs: {
+      query: vi.fn<BrowserAccessApi['tabs']['query']>().mockResolvedValue([]),
+      reload: vi.fn<BrowserAccessApi['tabs']['reload']>().mockResolvedValue(undefined),
+    },
   }
   store = new SelfHostedHostStore(new SettingsStore(() => storage))
   access = new HostAccess(

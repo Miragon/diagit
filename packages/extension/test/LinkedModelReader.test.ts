@@ -13,8 +13,9 @@ function textResponse(url: string, text: string, status = 200): Response {
 }
 
 function readerWith(fetch: typeof globalThis.fetch, grantedPatterns: string[] = []) {
-  const contains = vi.fn(async ({ origins }: { origins: string[] }) =>
-    origins.every((origin) => grantedPatterns.includes(origin)),
+  const contains = vi.fn<(permissions: { origins: string[] }) => Promise<boolean>>(
+    async ({ origins }: { origins: string[] }) =>
+      origins.every((origin) => grantedPatterns.includes(origin)),
   )
   const reader = new LinkedModelReader(
     new FetchProxy([], new FetchScope(hostRegistry.fetchRules()), fetch),
@@ -54,7 +55,9 @@ describe('LinkedModelReader.mayRead', () => {
   })
 
   it('refuses when the browser cannot answer', async () => {
-    const contains = vi.fn().mockRejectedValue(new Error('Invalid url pattern'))
+    const contains = vi
+      .fn<(permissions: { origins: string[] }) => Promise<boolean>>()
+      .mockRejectedValue(new Error('Invalid url pattern'))
     const reader = new LinkedModelReader(
       new FetchProxy([], new FetchScope(hostRegistry.fetchRules())),
       () => ({ contains }),
@@ -75,7 +78,9 @@ describe('LinkedModelReader.mayRead', () => {
 
 describe('LinkedModelReader.fetchText', () => {
   it('reads the file with the browser login and no token', async () => {
-    const fetch = vi.fn().mockResolvedValue(textResponse(RAW_FILE, '<bpmn/>'))
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(textResponse(RAW_FILE, '<bpmn/>'))
     const { reader } = readerWith(fetch)
 
     expect(await reader.fetchText(RAW_FILE)).toBe('<bpmn/>')
@@ -87,14 +92,16 @@ describe('LinkedModelReader.fetchText', () => {
   })
 
   it('refuses a response from another origin', async () => {
-    const fetch = vi.fn().mockResolvedValue(textResponse('https://evil.example/x', '<bpmn/>'))
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(textResponse('https://evil.example/x', '<bpmn/>'))
     const { reader } = readerWith(fetch)
 
     await expect(reader.fetchText(RAW_FILE)).rejects.toThrow('Refused the redirect')
   })
 
   it('refuses urls that are no web address without fetching', async () => {
-    const fetch = vi.fn()
+    const fetch = vi.fn<typeof globalThis.fetch>()
     const { reader } = readerWith(fetch)
 
     await expect(reader.fetchText('file:///etc/passwd')).rejects.toThrow('Refused to fetch')
@@ -102,7 +109,9 @@ describe('LinkedModelReader.fetchText', () => {
   })
 
   it('reports the HTTP status of a failed download', async () => {
-    const fetch = vi.fn().mockResolvedValue(textResponse(RAW_FILE, '', 404))
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(textResponse(RAW_FILE, '', 404))
     const { reader } = readerWith(fetch)
 
     await expect(reader.fetchText(RAW_FILE)).rejects.toMatchObject({ status: 404 })

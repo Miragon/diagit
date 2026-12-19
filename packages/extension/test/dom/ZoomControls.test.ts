@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ZoomControls } from '../../src/platform/ui/ZoomControls'
+import { ZoomControls, type Zoomable } from '../../src/platform/ui/ZoomControls'
 import { FakeFullScreen } from '../fakes/FakeFullScreen'
 
 function controlsFor() {
-  const target = { zoomBy: vi.fn(), resetZoom: vi.fn(), fit: vi.fn() }
+  const target = {
+    zoomBy: vi.fn<Zoomable['zoomBy']>(),
+    resetZoom: vi.fn<Zoomable['resetZoom']>(),
+    fit: vi.fn<Zoomable['fit']>(),
+  }
   const controls = new ZoomControls(target)
   const button = (label: string) =>
     controls.element.querySelector<HTMLButtonElement>(`[aria-label^="${label}"]`)!
@@ -371,7 +375,11 @@ describe('ZoomControls larger view', () => {
     document.body.append(panel)
     const views: string[] = []
     const controls = new ZoomControls(
-      { zoomBy: vi.fn(), resetZoom: vi.fn(), fit: vi.fn() },
+      {
+        zoomBy: vi.fn<Zoomable['zoomBy']>(),
+        resetZoom: vi.fn<Zoomable['resetZoom']>(),
+        fit: vi.fn<Zoomable['fit']>(),
+      },
       (view) => views.push(view),
     )
     panel.append(controls.element)
@@ -464,8 +472,13 @@ describe('ZoomControls larger view', () => {
     document.body.append(outside)
     const panel = document.createElement('div')
     document.body.append(panel)
-    const controls = new ZoomControls({ zoomBy: vi.fn(), resetZoom: vi.fn(), fit: vi.fn() }, () =>
-      outside.focus(),
+    const controls = new ZoomControls(
+      {
+        zoomBy: vi.fn<Zoomable['zoomBy']>(),
+        resetZoom: vi.fn<Zoomable['resetZoom']>(),
+        fit: vi.fn<Zoomable['fit']>(),
+      },
+      () => outside.focus(),
     )
     panel.append(controls.element)
     controls.allowExpanding(panel)

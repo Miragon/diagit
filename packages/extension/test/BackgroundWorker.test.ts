@@ -3,27 +3,33 @@ import { browser } from 'wxt/browser'
 import { localWebExtAlertHtml } from 'webext-alert'
 import addPermissionToggle from 'webext-permission-toggle'
 import { BackgroundWorker } from '../src/background/BackgroundWorker'
+import type { ViewScriptInjector } from '../src/background/ViewScriptInjector'
+import type { HostAccess } from '../src/git-hosts/self-hosted/HostAccess'
 import { WebOrigin } from '../src/platform/WebOrigin'
 
-vi.mock('webext-alert', () => ({ localWebExtAlertHtml: vi.fn() }))
-vi.mock('webext-permission-toggle', () => ({ default: vi.fn() }))
+vi.mock('webext-alert', () => ({ localWebExtAlertHtml: vi.fn<typeof localWebExtAlertHtml>() }))
+vi.mock('webext-permission-toggle', () => ({ default: vi.fn<typeof addPermissionToggle>() }))
 vi.mock('wxt/browser', () => {
-  const listenable = () => ({ addListener: vi.fn() })
+  const listenable = () => ({
+    addListener: vi.fn<(listener: (...args: never[]) => unknown) => void>(),
+  })
   return {
     browser: {
       runtime: {
         getURL: (path: string) => `chrome-extension://diagit${path}`,
         onMessage: listenable(),
         onInstalled: listenable(),
-        openOptionsPage: vi.fn(() => Promise.resolve()),
+        openOptionsPage: vi.fn<typeof browser.runtime.openOptionsPage>(() => Promise.resolve()),
       },
-      tabs: { create: vi.fn(() => Promise.resolve({})) },
+      tabs: {
+        create: vi.fn<(properties: { url: string }) => Promise<unknown>>(() => Promise.resolve({})),
+      },
       action: { onClicked: listenable() },
       permissions: {
         onAdded: listenable(),
         onRemoved: listenable(),
-        contains: vi.fn(),
-        request: vi.fn(() => Promise.resolve(true)),
+        contains: vi.fn<typeof browser.permissions.contains>(),
+        request: vi.fn<typeof browser.permissions.request>(() => Promise.resolve(true)),
       },
     },
   }
@@ -38,9 +44,11 @@ const PUBLIC_PATTERNS = ['https://github.com/*', 'https://gitlab.com/*']
 
 const access = {
   restoreOnStartup: () => Promise.resolve(),
-  openTabIds: vi.fn(async (_publicPatterns: string[]) => OPEN_TAB_IDS),
+  openTabIds: vi.fn<HostAccess['openTabIds']>(async (_publicPatterns: string[]) => OPEN_TAB_IDS),
 }
-const injector = { injectRouter: vi.fn(async (_tabId: number) => undefined) }
+const injector = {
+  injectRouter: vi.fn<ViewScriptInjector['injectRouter']>(async (_tabId: number) => undefined),
+}
 
 function startedWorker(browserReinjectsOnUpdate = false): void {
   const hosts = {

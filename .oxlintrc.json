@@ -144,8 +144,7 @@
     "typescript/no-misused-promises": "error",
     "typescript/no-unnecessary-type-assertion": "error",
     "typescript/unbound-method": "error",
-    // 115 mocks without a type parameter today; typing them is a change of its own.
-    "vitest/require-mock-type-parameters": "off"
+    "vitest/require-mock-type-parameters": "error"
   },
   "overrides": [
     {

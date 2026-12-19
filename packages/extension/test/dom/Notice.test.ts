@@ -3,7 +3,11 @@ import { browser } from 'wxt/browser'
 import { Notice, type NoticeDetails, type NoticeTone } from '../../src/platform/ui/Notice'
 
 vi.mock('wxt/browser', () => ({
-  browser: { runtime: { sendMessage: vi.fn(() => Promise.resolve(true)) } },
+  browser: {
+    runtime: {
+      sendMessage: vi.fn<typeof browser.runtime.sendMessage>(() => Promise.resolve(true)),
+    },
+  },
 }))
 
 const details: NoticeDetails = {
@@ -59,7 +63,7 @@ describe('Notice', () => {
   })
 
   it('renders a bar with the title, its meta and compact named buttons, but no body', () => {
-    const onClick = vi.fn()
+    const onClick = vi.fn<() => void>()
     const notice = new Notice(
       {
         tone: 'danger',
@@ -107,7 +111,7 @@ describe('Notice', () => {
   })
 
   it('runs a click action', () => {
-    const onClick = vi.fn()
+    const onClick = vi.fn<() => void>()
     const notice = new Notice({ ...details, action: { label: 'Try again', onClick } })
 
     notice.element.querySelector<HTMLButtonElement>('.diagit-notice-actions button')!.click()

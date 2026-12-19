@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AlertPage } from '../../src/views/alert/AlertPage'
 
-function mountWithQuery(search: string, closeWindow = vi.fn()): HTMLElement {
+function mountWithQuery(search: string, closeWindow = vi.fn<() => void>()): HTMLElement {
   const app = document.createElement('div')
   document.body.append(app)
   new AlertPage(new URLSearchParams(search), closeWindow).mount(app)
@@ -26,7 +26,7 @@ describe('AlertPage', () => {
   })
 
   it('closes the window when OK is clicked', () => {
-    const closeWindow = vi.fn()
+    const closeWindow = vi.fn<() => void>()
     const app = mountWithQuery('?message=Failed', closeWindow)
     app.querySelector('button')!.click()
     expect(closeWindow).toHaveBeenCalledOnce()
@@ -58,7 +58,7 @@ describe('AlertPage', () => {
   })
 
   it('leaves Enter on the OK button to the button, so the window closes once', () => {
-    const closeWindow = vi.fn()
+    const closeWindow = vi.fn<() => void>()
     const app = mountWithQuery('?message=Failed', closeWindow)
     const ok = app.querySelector('button')!
 
@@ -69,7 +69,7 @@ describe('AlertPage', () => {
   })
 
   it.each(['Enter', 'Escape'])('closes the window on %s', (key) => {
-    const closeWindow = vi.fn()
+    const closeWindow = vi.fn<() => void>()
     mountWithQuery('?message=Failed', closeWindow)
     document.dispatchEvent(new KeyboardEvent('keydown', { key }))
     expect(closeWindow).toHaveBeenCalledOnce()

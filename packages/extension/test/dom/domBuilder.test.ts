@@ -19,7 +19,7 @@ describe('h (DOM builder)', () => {
   })
 
   it('wires on* props as event listeners', () => {
-    const onClick = vi.fn()
+    const onClick = vi.fn<() => void>()
     const el = h('button', { onClick })
     el.dispatchEvent(new Event('click'))
     expect(onClick).toHaveBeenCalledOnce()
