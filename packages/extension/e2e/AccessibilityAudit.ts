@@ -38,9 +38,9 @@ export class AccessibilityAudit {
     await browser.execute(
       async (host: string, mode: string) => {
         const shadow = document.querySelector(host)!.shadowRoot!
-        shadow.querySelectorAll<HTMLElement>('[data-cd-theme]').forEach((themed) => {
+        for (const themed of shadow.querySelectorAll<HTMLElement>('[data-cd-theme]')) {
           themed.dataset.cdTheme = mode
-        })
+        }
         await Promise.allSettled(shadow.getAnimations().map((transition) => transition.finished))
       },
       hostSelector,

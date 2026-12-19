@@ -1,23 +1,14 @@
-export const nested = (): void => {
-  ;[1].forEach(() => {
-    ;[2].forEach(() => {
-      ;[3].forEach(() => {
-        ;[4].forEach(() => {
-          ;[5].forEach(() => {
-            ;[6].forEach(() => {
-              ;[7].forEach(() => {
-                ;[8].forEach(() => {
-                  ;[9].forEach(() => {
-                    ;[10].forEach(() => {
-                      ;[11].forEach(() => undefined)
-                    })
-                  })
-                })
-              })
-            })
-          })
-        })
-      })
-    })
-  })
-}
+export const nested = (): unknown =>
+  [1].map(() =>
+    [2].map(() =>
+      [3].map(() =>
+        [4].map(() =>
+          [5].map(() =>
+            [6].map(() =>
+              [7].map(() => [8].map(() => [9].map(() => [10].map(() => [11].map(() => 11))))),
+            ),
+          ),
+        ),
+      ),
+    ),
+  )

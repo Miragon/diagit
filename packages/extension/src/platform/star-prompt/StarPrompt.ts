@@ -6,6 +6,7 @@ import { SettingsStore } from '../settings/SettingsStore'
 import { Toast, type ToastAction } from '../ui/Toast'
 import { diagitRepository } from '../DiagitRepository'
 import { STORE_LISTINGS } from './storeListings'
+import { logFailure } from '../utils/settled'
 
 export const STAR_PROMPT_TAG = 'diagit-star-prompt'
 export const PAGES_BEFORE_PROMPT = 5
@@ -27,10 +28,7 @@ export class StarPrompt {
   start(): void {
     const diagramViews = new DiagramViewsLocalStorage(this.store)
     const stopWatchingViews = diagramViews.onChange(
-      (views) =>
-        void this.onDiagramViews(views).catch((err) =>
-          console.error('[diagit] could not show the star prompt', err),
-        ),
+      (views) => void logFailure(this.onDiagramViews(views), 'could not show the star prompt'),
     )
     const stopWatchingDismissal = this.store.onChange(DISMISSED_AT_KEY, () => this.hide())
     this.page.onInvalidated(() => {

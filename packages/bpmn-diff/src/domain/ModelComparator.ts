@@ -9,7 +9,7 @@ export class ModelComparator {
   compare(oldModel: ParsedModel, newModel: ParsedModel): DiagramDiff {
     const diff: DiagramDiff = { added: [], removed: [], changed: [], moved: [] }
 
-    newModel.forEach((element, id) => {
+    for (const [id, element] of newModel) {
       const old = oldModel.get(id)
       if (!old) {
         diff.added.push(id)
@@ -18,13 +18,13 @@ export class ModelComparator {
       } else if (this.layoutChanged(old, element)) {
         diff.moved.push(id)
       }
-    })
+    }
 
-    oldModel.forEach((_element, id) => {
+    for (const id of oldModel.keys()) {
       if (!newModel.has(id)) {
         diff.removed.push(id)
       }
-    })
+    }
 
     return diff
   }

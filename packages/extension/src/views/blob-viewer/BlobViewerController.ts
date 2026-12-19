@@ -36,11 +36,14 @@ export class BlobViewerController {
 
   start(): void {
     const hiddenCodeCss = this.blobPage.hiddenCodeCss(CODE_HIDDEN_HOST)
-    void this.codeVisibility.start(this.page, hiddenCodeCss).then(() => {
-      if (!this.page.isInvalid) {
-        this.watchPage()
-      }
-    })
+    void this.watchPageOnceCodeVisibilityStarted(hiddenCodeCss)
+  }
+
+  private async watchPageOnceCodeVisibilityStarted(hiddenCodeCss: string): Promise<void> {
+    await this.codeVisibility.start(this.page, hiddenCodeCss)
+    if (!this.page.isInvalid) {
+      this.watchPage()
+    }
   }
 
   private watchPage(): void {
@@ -58,24 +61,28 @@ export class BlobViewerController {
 
   private sync(): void {
     this.stopRetry()
+    void this.renderOrRetry()
+  }
+
+  private async renderOrRetry(): Promise<void> {
+    if ((await this.render()) === 'settled') {
+      return
+    }
     let attempts = 0
-    void this.render().then((outcome) => {
-      if (outcome === 'settled') {
-        return
-      }
-      this.retryTimer = setInterval(() => {
-        attempts += 1
-        const lastAttempt = attempts >= MOUNT_RETRIES
-        void this.render().then((retried) => {
-          if (retried === 'settled' || lastAttempt) {
-            this.stopRetry()
-          }
-          if (retried !== 'settled' && lastAttempt) {
-            this.showPlacementNotice()
-          }
-        })
-      }, RETRY_INTERVAL_MS)
-    })
+    this.retryTimer = setInterval(() => {
+      attempts += 1
+      void this.retryRender(attempts >= MOUNT_RETRIES)
+    }, RETRY_INTERVAL_MS)
+  }
+
+  private async retryRender(lastAttempt: boolean): Promise<void> {
+    const retried = await this.render()
+    if (retried === 'settled' || lastAttempt) {
+      this.stopRetry()
+    }
+    if (retried !== 'settled' && lastAttempt) {
+      this.showPlacementNotice()
+    }
   }
 
   private async render(): Promise<MountOutcome> {

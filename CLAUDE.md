@@ -64,8 +64,11 @@ Oxlint also runs the clean-code rules of its `unicorn`, `import` and `promise` p
 code meets today (listed in `.oxlintrc.json`, each with a fixture under
 `test/fixtures/lint/rules/<plugin>/<rule>.ts`). A new rule gets a fixture there.
 
-`npm run lint` is type-aware (oxlint-tsgolint): every promise is awaited, returned, or handled with
-`void` and a `.catch`, and a method passed on without its object is declared as a function property.
+`npm run lint` is type-aware (oxlint-tsgolint). Every promise is awaited or returned, or started
+with `void` and handled inside an `async` method. There are no `.then`, `.catch` or `.finally`
+chains: `settledOr` and `logFailure` in `platform/utils/settled.ts` cover the fallback and log
+cases. Loops are `for…of`, not `forEach`. A method passed on without its object is declared as a
+function property.
 
 ## Browser automation
 
