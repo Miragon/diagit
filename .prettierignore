@@ -11,3 +11,4 @@ CHANGELOG.md
 .miragon/brand-lint
 .miragon/brand-assets.yaml
 packages/extension/src/platform/theme/cd-*
+.stryker-tmp

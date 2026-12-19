@@ -218,6 +218,7 @@ npm run typecheck
 npm run lint
 npm run lint:deps  # architecture boundaries
 npm run knip       # unused files, exports & dependencies
+npm run test:mutation  # StrykerJS on packages/bpmn-diff (about 30 s), also nightly in CI
 npm run format     # prettier
 ```
 
@@ -232,6 +233,11 @@ npm run format     # prettier
 - **Classes first**: behaviour lives in classes; pure helpers go to a `utils/`
   folder. Oxlint rejects top-level functions anywhere else (JS plugin in
   `config/oxlint-plugins/`).
+- Mutation testing: StrykerJS mutates `packages/bpmn-diff/src` and fails below the `break`
+  threshold in `stryker.config.json` (70 %, the score was 72 % when it came in). A surviving mutant
+  means a test is missing; raise the threshold when the score rises, never lower it. Stryker runs
+  from the repository root and reads no tsconfig, because its tsconfig rewrite uses an API that
+  TypeScript 7 no longer has.
 - Lint rules live in `.oxlintrc.json`. No inline disable comment (a test fails on it); an
   exception goes into `.oxlintrc.json` with its reason. A new rule or exception gets a fixture in
   `test/fixtures/lint` in the same change (checked by `lintRulesFire.test.ts`).

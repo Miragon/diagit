@@ -9,6 +9,7 @@ dist/
 
 # test artifacts
 coverage/
+.stryker-tmp/
 packages/*/playwright-report/
 packages/*/test-results/
 

@@ -17,7 +17,8 @@
     ".context/**",
     ".miragon/brand-lint/**",
     "docs/.vitepress/cache/**",
-    "test/fixtures/**"
+    "test/fixtures/**",
+    ".stryker-tmp/**"
   ],
   "rules": {
     // The rules of ESLint's and typescript-eslint's `recommended` sets outside `correctness`.
