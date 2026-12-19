@@ -1,6 +1,8 @@
 import type { Bounds, DiagramDiff, DiffElement, ParsedModel } from './model'
 import { SemanticSignature } from './SemanticSignature'
 
+const BOUNDS_KEYS = ['x', 'y', 'width', 'height'] as const satisfies readonly (keyof Bounds)[]
+
 export class ModelComparator {
   private readonly signature = new SemanticSignature()
 
@@ -47,7 +49,7 @@ export class ModelComparator {
   }
 
   private boundsChanged(a: Bounds | undefined, b: Bounds | undefined): boolean {
-    return a?.x !== b?.x || a?.y !== b?.y || a?.width !== b?.width || a?.height !== b?.height
+    return BOUNDS_KEYS.some((key) => a?.[key] !== b?.[key])
   }
 
   private waypointSignature(points: DiffElement['waypoints']): string {

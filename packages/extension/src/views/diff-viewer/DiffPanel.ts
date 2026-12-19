@@ -351,6 +351,15 @@ export class DiffPanel implements PanelHandle, Zoomable {
     if (this.oldPane.viewer || this.newPane.viewer) {
       this.options.onRendered?.()
     }
+    this.showComparison(comparison, base, head)
+    this.revealDiff()
+  }
+
+  private showComparison(
+    comparison: DiagramComparison | null,
+    base: LoadedModel,
+    head: LoadedModel,
+  ): void {
     if (!comparison) {
       this.changeControls.showDiffUnavailable()
     } else if (this.bothVersionsLoaded(base, head)) {
@@ -359,6 +368,9 @@ export class DiffPanel implements PanelHandle, Zoomable {
     } else {
       this.changeControls.clear()
     }
+  }
+
+  private revealDiff(): void {
     this.oldPane.reveal()
     this.newPane.reveal()
     this.finishedViews.add('diff')
