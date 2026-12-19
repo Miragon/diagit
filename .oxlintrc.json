@@ -47,6 +47,10 @@
     "typescript/no-non-null-assertion": "off",
     "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
     "curly": ["error", "all"],
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/unbound-method": "error",
     // 115 mocks without a type parameter today; typing them is a change of its own.
     "vitest/require-mock-type-parameters": "off"
   },
@@ -77,7 +81,11 @@
         "vitest/no-standalone-expect": "error",
         "vitest/no-identical-title": "error",
         "vitest/no-focused-tests": "error",
-        "vitest/no-disabled-tests": "error"
+        "vitest/no-disabled-tests": "error",
+        // `expect(vi.mocked(api).method)` and test doubles cast `as Location` are how the tests are
+        // written; both rules report them although nothing is lost.
+        "typescript/unbound-method": "off",
+        "typescript/no-misused-spread": "off"
       }
     },
     {

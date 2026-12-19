@@ -45,6 +45,9 @@ dependency-cruiser, knip and Prettier stay as they are; they run unchanged under
 - **Negative / trade-offs:** JS plugins are still alpha in Oxlint; the fixture test catches a
   breaking update. ESLint's `no-useless-assignment` is only in Oxlint's nursery and stays off.
   ESLint's plugin ecosystem is reachable only through JS plugins.
-- **Neutral:** typed lint rules (`--type-aware` with oxlint-tsgolint) stay off for now. On this
-  code they found one real floating promise among more than 1500 reports caused by `any` at the
-  bpmn-js boundary; a small set may follow in its own change.
+- **Neutral:** typed lint rules run through oxlint-tsgolint (`--type-aware`, about 2.5 s):
+  `no-floating-promises`, `no-misused-promises`, `no-unnecessary-type-assertion` and
+  `unbound-method`, plus the typed rules of the `correctness` category. In tests,
+  `unbound-method` and `no-misused-spread` are off: `expect(vi.mocked(api).method)` and test
+  doubles cast `as Location` are reported although nothing is lost. The `no-unsafe-*` rules stay
+  off: they report more than 1500 places, caused by `any` at the bpmn-js boundary.
