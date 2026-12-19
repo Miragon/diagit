@@ -50,7 +50,7 @@ function fileFor(path) {
 const server = createServer((request, response) => {
   const path = decodeURIComponent(request.url.split('?')[0])
   const route = routes.get(path)
-  const [type, body] = route ? route() : fileFor(path)
+  const [type, body] = typeof route === 'function' ? route() : fileFor(path)
   response.writeHead(200, { 'content-type': type })
   response.end(body)
 })
