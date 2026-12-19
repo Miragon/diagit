@@ -1,5 +1,4 @@
-import type { DiagramDiff } from '../../notations/Notation'
-import type { DiffableViewer } from '../../notations/Notation'
+import type { DiagramDiff, DiffableViewer } from '../../notations/Notation'
 import { MARKER } from './markers'
 
 const FOCUS_ZOOM = 1.3

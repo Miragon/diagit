@@ -152,7 +152,7 @@ export const config: Options.Testrunner = {
     }
     mkdirSync(screenshotDir, { recursive: true })
     const browserName = browser.capabilities.browserName ?? 'browser'
-    const safe = `${browserName}--${test.title}`.replace(/[^\w.-]+/g, '_')
+    const safe = `${browserName}--${test.title}`.replaceAll(/[^\w.-]+/g, '_')
     const file = join(screenshotDir, `${safe}.png`)
     try {
       const context = await browser.getWindowHandle()

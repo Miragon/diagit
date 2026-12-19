@@ -1,1 +1,1 @@
-export const merged = (extra?: object): object => ({ ...(extra || {}) })
+export const merged = (extra?: object): object => ({ ...(extra ?? {}) })

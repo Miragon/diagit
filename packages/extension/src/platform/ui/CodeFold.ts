@@ -176,10 +176,11 @@ export class CodeFold {
     this.button.disabled = !canFold
     this.chevron.replaceChildren(lucideIcon(this.shown ? ChevronDown : ChevronRight))
     this.chevron.hidden = !canFold
-    this.action.textContent = !canFold ? '' : this.shown ? 'Hide code' : 'Show code'
     if (canFold) {
+      this.action.textContent = this.shown ? 'Hide code' : 'Show code'
       this.button.setAttribute('aria-expanded', String(this.shown))
     } else {
+      this.action.textContent = ''
       this.button.removeAttribute('aria-expanded')
     }
   }

@@ -44,7 +44,7 @@ export class CachedDiffSource<Page extends { key: string }, Data> implements Dif
       return []
     }
     const files = this.page.scan(doc)
-    if (!files.length) {
+    if (files.length === 0) {
       return []
     }
     const data = await this.dataFor(location, page, files)
@@ -73,7 +73,7 @@ export class CachedDiffSource<Page extends { key: string }, Data> implements Dif
       return []
     }
     const recognizedPaths = new Set(this.page.recognizedPaths(doc))
-    if (!cached && !recognizedPaths.size && !this.fileHeaders.mentionsDiagram(doc)) {
+    if (!cached && recognizedPaths.size === 0 && !this.fileHeaders.mentionsDiagram(doc)) {
       return []
     }
     const missedPaths = this.page

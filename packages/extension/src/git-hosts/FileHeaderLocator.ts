@@ -30,7 +30,7 @@ export class FileHeaderLocator {
   findVisible(doc: Document, paths: string[]): VisibleFileHeader[] {
     const wanted = new Set(paths)
     const headerByPath = new Map<string, HTMLElement>()
-    if (!wanted.size) {
+    if (wanted.size === 0) {
       return []
     }
     const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)

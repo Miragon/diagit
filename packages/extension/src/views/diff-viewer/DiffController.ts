@@ -190,7 +190,7 @@ export class DiffController {
     shadowHost: HTMLElement,
   ): CodeFold | undefined {
     const hostCode = file.hostCode()
-    if (!hostCode.length) {
+    if (hostCode.length === 0) {
       return undefined
     }
     return this.codeVisibility.foldFor({

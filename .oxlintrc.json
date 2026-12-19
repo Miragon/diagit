@@ -125,6 +125,21 @@
     "unicorn/prefer-string-slice": "error",
     "unicorn/prefer-structured-clone": "error",
     "unicorn/prefer-type-error": "error",
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "no-nested-ternary": "error",
+    "no-negated-condition": "error",
+    "no-useless-return": "error",
+    "prefer-template": "error",
+    "import/no-duplicates": "error",
+    "unicorn/prefer-string-replace-all": "error",
+    "unicorn/explicit-length-check": "error",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "considerDefaultExhaustiveForUnions": true }
+    ],
+    // `||` on strings stays: an empty title or path falls back on purpose.
+    "typescript/prefer-nullish-coalescing": ["error", { "ignorePrimitives": { "string": true } }],
+    "typescript/consistent-type-definitions": "error",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/no-unnecessary-type-assertion": "error",
@@ -185,10 +200,28 @@
         "complexity": ["error", 10],
         "max-depth": ["error", 3],
         "max-params": ["error", 6],
+        "max-lines": ["error", { "max": 300, "skipBlankLines": true, "skipComments": true }],
+        "typescript/explicit-module-boundary-types": [
+          "error",
+          { "allowArgumentsExplicitlyTypedAsAny": true }
+        ],
         "max-lines-per-function": [
           "error",
           { "max": 60, "skipBlankLines": true, "skipComments": true }
         ]
+      }
+    },
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "typescript/prefer-readonly": "error"
+      }
+    },
+    {
+      // DiffPanel holds 438 lines of code; splitting the central diff view is a change of its own.
+      "files": ["packages/extension/src/views/diff-viewer/DiffPanel.ts"],
+      "rules": {
+        "max-lines": "off"
       }
     },
     {

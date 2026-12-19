@@ -44,7 +44,7 @@ describe('parseJsonModel', () => {
   })
 
   it('rejects text with a long run of leading comments as malformed without stalling', () => {
-    const commentedGarbage = '<!-- generated -->\n'.repeat(LONG_COMMENT_RUN) + '{"count":3'
+    const commentedGarbage = `${'<!-- generated -->\n'.repeat(LONG_COMMENT_RUN)}{"count":3`
 
     const startedAt = performance.now()
     const err = rejectionOf(commentedGarbage)
@@ -63,9 +63,9 @@ describe('parseJsonModel with a host page served instead of the file', () => {
   })
 
   it('still recognises the page behind a long run of leading comments', () => {
-    const page =
-      '<!-- served by the SSO proxy -->\n'.repeat(LONG_COMMENT_RUN) +
-      '<html><body>Sign in</body></html>'
+    const page = `${'<!-- served by the SSO proxy -->\n'.repeat(
+      LONG_COMMENT_RUN,
+    )}<html><body>Sign in</body></html>`
 
     expect(() => parseJsonModel(page, toCount)).toThrow(SyntaxError)
   })

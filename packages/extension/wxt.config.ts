@@ -47,6 +47,17 @@ const EMBEDDED_BASE64_ASSET = /(data:font\/woff2;base64,)?[A-Za-z0-9+/]{5000,}={
 const CSP_BLOCKED_GLOBAL_LOOKUP = 'Function("return this")()'
 const THIRD_PARTY_WIDGET_SCRIPT = /<script[^<]*src="https:\/\/[^"]*widgets\.js"[^<]*<\\\/script>/g
 
+// Removes every match, also one that a removal joins together.
+function removeUntilGone(text: string, pattern: RegExp): string {
+  let previous: string
+  let current = text
+  do {
+    previous = current
+    current = previous.replaceAll(pattern, '')
+  } while (current !== previous)
+  return current
+}
+
 // https://wxt.dev/api/config.html
 export default defineConfig({
   manifestVersion: 3,
@@ -59,8 +70,8 @@ export default defineConfig({
           if (!EXCALIDRAW_BUNDLE.test(id)) {
             return null
           }
-          const stripped = code.replace(EMBEDDED_BASE64_ASSET, '')
-          const withoutWidgets = stripped.replace(THIRD_PARTY_WIDGET_SCRIPT, '')
+          const stripped = code.replaceAll(EMBEDDED_BASE64_ASSET, '')
+          const withoutWidgets = removeUntilGone(stripped, THIRD_PARTY_WIDGET_SCRIPT)
           if (
             stripped.length === code.length ||
             withoutWidgets.length === stripped.length ||
@@ -81,9 +92,9 @@ export default defineConfig({
         generateBundle(_options: unknown, bundle: Record<string, { type: string; code?: string }>) {
           for (const file of Object.values(bundle)) {
             if (file.type === 'chunk' && file.code) {
-              file.code = file.code.replace(
+              file.code = file.code.replaceAll(
                 /[\uFDD0-\uFDEF\uFFFE\uFFFF]/g,
-                (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'),
+                (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
               )
             }
           }

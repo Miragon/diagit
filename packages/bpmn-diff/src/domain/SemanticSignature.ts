@@ -40,7 +40,7 @@ export class SemanticSignature {
       return node.map((item) => this.serialize(item, diagramElements, seen, depth + 1))
     }
     if (diagramElements.has(node.id)) {
-      return 'ref:' + node.id
+      return `ref:${node.id}`
     }
     if (seen.has(node)) {
       return '__cycle__'

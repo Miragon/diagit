@@ -13,7 +13,8 @@ const tokens = readFileSync(
 const appIcon = readFileSync(resolve('packages/extension/public/icon/icon.svg'), 'base64')
 const shadowSpace = 32
 
-const escapeHtml = (text) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`)
+const escapeHtml = (text) =>
+  text.replaceAll(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`)
 
 const lockIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`
 const navigationIcons = ['m15 18-6-6 6-6', 'm9 18 6-6-6-6', 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5']
@@ -24,7 +25,7 @@ function windowHtml({ base64, width, height, url, title, ownPage }) {
   const [scheme, address] = url.includes('://') ? url.split('://') : ['', url]
   const [host, ...rest] = address.split('/')
   const prefix = scheme ? `${scheme}://` : ''
-  const path = rest.length ? `/${rest.join('/')}` : ''
+  const path = rest.length > 0 ? `/${rest.join('/')}` : ''
   const favicon = ownPage
     ? `<img class="favicon" src="data:image/svg+xml;base64,${appIcon}" alt="" />`
     : '<span class="favicon favicon-host"></span>'

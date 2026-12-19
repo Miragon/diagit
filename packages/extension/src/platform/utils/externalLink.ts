@@ -1,6 +1,6 @@
 import { h } from './dom'
 
-type ExternalLinkProps = {
+interface ExternalLinkProps {
   class?: string
   text?: string
 }

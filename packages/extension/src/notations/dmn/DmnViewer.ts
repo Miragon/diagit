@@ -45,7 +45,7 @@ export class DmnViewer implements DiagramViewer {
     if (!viewer.getDefinitions()) {
       return rejectionOfUnparsedXml(xml, DMN_NAMESPACE, err)
     }
-    return viewer.getViews().length ? null : new ModelRejected('no-content', { cause: err })
+    return viewer.getViews().length > 0 ? null : new ModelRejected('no-content', { cause: err })
   }
 
   private constructor(private readonly viewer: DmnNavigatedViewer) {}
@@ -117,7 +117,7 @@ export class DmnViewer implements DiagramViewer {
     try {
       this.activeCanvas()?.zoom('fit-viewport')
     } catch {
-      return
+      // A container without a size cannot be fitted.
     }
   }
 }

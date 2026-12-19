@@ -4,7 +4,11 @@
  * structural walk in the adapter.
  */
 declare module 'bpmn-moddle' {
-  export type ModdleElement = { $type: string; id?: string; [key: string]: any }
+  export interface ModdleElement {
+    $type: string
+    id?: string
+    [key: string]: any
+  }
 
   export interface ParseResult {
     rootElement: ModdleElement

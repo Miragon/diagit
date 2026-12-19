@@ -27,9 +27,10 @@ export class PlacementNoticeSlot {
     const notice = await Toast.mountOn(this.page, PLACEMENT_NOTICE_TAG, {
       tone: 'warning',
       title: `${label} view could not be added`,
-      body: openInViewer.length
-        ? `${LAYOUT_CHANGED} Open the file in Diagit instead.`
-        : LAYOUT_CHANGED,
+      body:
+        openInViewer.length > 0
+          ? `${LAYOUT_CHANGED} Open the file in Diagit instead.`
+          : LAYOUT_CHANGED,
       actions: [
         ...openInViewer,
         {

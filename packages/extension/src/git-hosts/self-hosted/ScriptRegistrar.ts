@@ -32,7 +32,7 @@ export class ScriptRegistrar {
 
   async register(origin: string): Promise<void> {
     const ids = await this.registeredScriptIds(origin)
-    if (ids.length) {
+    if (ids.length > 0) {
       await this.scripting().unregisterContentScripts({ ids })
     }
     await this.scripting().registerContentScripts([this.viewRouterFor(origin)])
@@ -40,7 +40,7 @@ export class ScriptRegistrar {
 
   async unregister(origin: string): Promise<void> {
     const ids = await this.registeredScriptIds(origin)
-    if (ids.length) {
+    if (ids.length > 0) {
       await this.scripting()
         .unregisterContentScripts({ ids })
         .catch(() => undefined)

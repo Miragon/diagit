@@ -14,7 +14,7 @@ export abstract class DiagramJsNotation<Diagram extends DiagramJsDiagram> implem
     readonly descriptor: NotationDescriptor,
     readonly assetCss: string,
   ) {
-    const rendererCssInShadowRoot = assetCss.replace(DOCUMENT_ROOT, ':host')
+    const rendererCssInShadowRoot = assetCss.replaceAll(DOCUMENT_ROOT, ':host')
     this.css = [rendererCssInShadowRoot, viewerCss].join('\n')
   }
 

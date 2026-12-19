@@ -1,4 +1,4 @@
-export type ModdleElement = {
+export interface ModdleElement {
   $type: string
   id?: string
   [key: string]: any

@@ -59,6 +59,9 @@ const EXPECTED_RULE_BY_FIXTURE: Readonly<Record<string, string>> = {
   'packages/bpmn-diff/src/limits/max-depth.ts': 'eslint(max-depth)',
   'packages/bpmn-diff/src/limits/max-params.ts': 'eslint(max-params)',
   'packages/bpmn-diff/src/limits/max-lines-per-function.ts': 'eslint(max-lines-per-function)',
+  'packages/bpmn-diff/src/limits/max-lines.ts': 'eslint(max-lines)',
+  'packages/bpmn-diff/src/limits/explicit-module-boundary-types.ts':
+    'typescript(explicit-module-boundary-types)',
 }
 
 let workDir = ''

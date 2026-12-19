@@ -25,32 +25,32 @@ const headSha = 'head1111111111111111111111111111111111111'
 const api = '/api/v3/repos/octo/flows'
 
 const json = (body) => ['application/json', JSON.stringify(body)]
-const routes = {
-  [`${api}/pulls/1`]: () =>
-    json({
-      base: { sha: baseSha, repo: { full_name: 'octo/flows' } },
-      head: { sha: headSha, repo: { full_name: 'octo/flows' } },
-    }),
-  [`${api}/compare/${baseSha}...${headSha}`]: () => json({ merge_base_commit: { sha: baseSha } }),
-  [`${api}/pulls/1/files`]: () => json([{ filename: 'flows/order.bpmn', status: 'modified' }]),
+const routes = new Map([
+  [
+    `${api}/pulls/1`,
+    () =>
+      json({
+        base: { sha: baseSha, repo: { full_name: 'octo/flows' } },
+        head: { sha: headSha, repo: { full_name: 'octo/flows' } },
+      }),
+  ],
+  [`${api}/compare/${baseSha}...${headSha}`, () => json({ merge_base_commit: { sha: baseSha } })],
+  [`${api}/pulls/1/files`, () => json([{ filename: 'flows/order.bpmn', status: 'modified' }])],
+])
+
+function fileFor(path) {
+  if (path.includes('/raw/')) {
+    const model = path.includes(baseSha) ? 'order-base.bpmn' : 'order-head.bpmn'
+    return ['application/xml', readFileSync(join(models, model))]
+  }
+  const page = path.includes('/blob/') ? 'blob.html' : 'pr.html'
+  return ['text/html; charset=utf-8', readFileSync(join(hostDom, page))]
 }
 
 const server = createServer((request, response) => {
   const path = decodeURIComponent(request.url.split('?')[0])
-  const route = routes[path]
-  const [type, body] = route
-    ? route()
-    : path.includes('/raw/')
-      ? [
-          'application/xml',
-          readFileSync(
-            join(models, path.includes(baseSha) ? 'order-base.bpmn' : 'order-head.bpmn'),
-          ),
-        ]
-      : [
-          'text/html; charset=utf-8',
-          readFileSync(join(hostDom, path.includes('/blob/') ? 'blob.html' : 'pr.html')),
-        ]
+  const route = routes.get(path)
+  const [type, body] = typeof route === 'function' ? route() : fileFor(path)
   response.writeHead(200, { 'content-type': type })
   response.end(body)
 })

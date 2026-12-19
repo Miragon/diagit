@@ -13,7 +13,7 @@ export function errorMessage(err: unknown): string {
 }
 
 export function reportableErrorMessage(err: unknown): string {
-  const redacted = errorMessage(err).replace(URL_PATTERN, redactUrl)
+  const redacted = errorMessage(err).replaceAll(URL_PATTERN, redactUrl)
   return redacted.length > REPORTABLE_LENGTH
     ? `${redacted.slice(0, REPORTABLE_LENGTH - 1)}…`
     : redacted

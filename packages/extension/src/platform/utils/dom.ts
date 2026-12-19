@@ -1,4 +1,4 @@
-type Props = {
+interface Props {
   class?: string
   text?: string
   title?: string

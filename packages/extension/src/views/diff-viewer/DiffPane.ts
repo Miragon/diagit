@@ -1,5 +1,4 @@
-import type { DiagramDiff } from '../../notations/Notation'
-import type { DiagramDiffer, DiffableViewer } from '../../notations/Notation'
+import type { DiagramDiff, DiagramDiffer, DiffableViewer } from '../../notations/Notation'
 import { Maximize, Maximize2 } from 'lucide'
 import { h } from '../../platform/utils/dom'
 import { lucideIcon } from '../../platform/utils/lucideIcon'
@@ -58,7 +57,12 @@ export class DiffPane {
     )
   }
 
-  render(differ: DiagramDiffer, xml: string | null, emptyLabel: string, notices: DiffNotices) {
+  render(
+    differ: DiagramDiffer,
+    xml: string | null,
+    emptyLabel: string,
+    notices: DiffNotices,
+  ): Promise<DiffableViewer | null> {
     return this.canvas.render(
       (canvas, source) => differ.createViewer(canvas, source),
       xml,
