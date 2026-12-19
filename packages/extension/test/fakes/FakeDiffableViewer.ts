@@ -44,7 +44,9 @@ export class FakeDiffableViewer implements DiffableViewer {
     if (this.level !== null) {
       this.level *= factor
     }
-    this.viewChangeListeners.forEach((listener) => listener())
+    for (const listener of this.viewChangeListeners) {
+      listener()
+    }
   }
 
   zoomLevel(): number | null {

@@ -20,7 +20,9 @@ export class MemoryStorageArea implements StorageArea {
     const changes = Object.fromEntries(
       Object.entries(items).map(([key, newValue]) => [key, { newValue }]),
     )
-    this.listeners.forEach((listener) => listener(changes, 'local'))
+    for (const listener of this.listeners) {
+      listener(changes, 'local')
+    }
   }
 
   async remove(key: string): Promise<void> {

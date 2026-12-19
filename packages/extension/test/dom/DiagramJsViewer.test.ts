@@ -9,7 +9,11 @@ function fakeEventBus() {
     on: (event: string, listener: () => void) =>
       listeners.set(event, (listeners.get(event) ?? new Set()).add(listener)),
     off: (event: string, listener: () => void) => listeners.get(event)?.delete(listener),
-    fire: (event: string) => listeners.get(event)?.forEach((listener) => listener()),
+    fire: (event: string) => {
+      for (const listener of listeners.get(event) ?? []) {
+        listener()
+      }
+    },
   }
 }
 

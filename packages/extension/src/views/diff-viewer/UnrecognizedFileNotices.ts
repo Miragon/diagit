@@ -29,10 +29,17 @@ export class UnrecognizedFileNotices {
         continue
       }
       this.mounting.add(file.path)
-      void this.mount(file)
-        .then((panel) => this.shown.set(file.path, panel))
-        .catch((err) => console.error('[diagit] could not show the notice', err))
-        .finally(() => this.mounting.delete(file.path))
+      void this.show(file)
+    }
+  }
+
+  private async show(file: VisibleFileHeader): Promise<void> {
+    try {
+      this.shown.set(file.path, await this.mount(file))
+    } catch (err) {
+      console.error('[diagit] could not show the notice', err)
+    } finally {
+      this.mounting.delete(file.path)
     }
   }
 

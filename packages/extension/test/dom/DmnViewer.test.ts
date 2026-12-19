@@ -13,7 +13,11 @@ const { FakeDmnManager, fakeEventBus } = vi.hoisted(() => {
       off: (event: string, listener: () => void) => {
         listeners.get(event)?.delete(listener)
       },
-      fire: (event: string) => listeners.get(event)?.forEach((listener) => listener()),
+      fire: (event: string) => {
+        for (const listener of listeners.get(event) ?? []) {
+          listener()
+        }
+      },
     }
   }
 

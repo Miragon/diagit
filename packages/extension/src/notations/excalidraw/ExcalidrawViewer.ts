@@ -128,6 +128,8 @@ export class ExcalidrawViewer implements DiagramViewer {
 
   private applyTransform(): void {
     this.image.style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.scale})`
-    this.viewChangeListeners.forEach((listener) => listener())
+    for (const listener of this.viewChangeListeners) {
+      listener()
+    }
   }
 }

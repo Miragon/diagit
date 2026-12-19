@@ -147,6 +147,11 @@ export class HostPage {
         },
       },
     }) as ContentScriptContext
-    return { ctx, release: () => unsubscribes.splice(0).forEach((unsubscribe) => unsubscribe()) }
+    const release = (): void => {
+      for (const unsubscribe of unsubscribes.splice(0)) {
+        unsubscribe()
+      }
+    }
+    return { ctx, release }
   }
 }

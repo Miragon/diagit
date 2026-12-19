@@ -31,12 +31,16 @@ export class GithubTokenRefresher {
   }
 
   private refreshOnce(staleToken: string, offlineFallback: string): Promise<string> {
-    this.refreshing ??= this.locks
-      .request(REFRESH_LOCK, () => this.refresh(staleToken, offlineFallback))
-      .finally(() => {
-        this.refreshing = undefined
-      })
+    this.refreshing ??= this.refreshUnderLock(staleToken, offlineFallback)
     return this.refreshing
+  }
+
+  private async refreshUnderLock(staleToken: string, offlineFallback: string): Promise<string> {
+    try {
+      return await this.locks.request(REFRESH_LOCK, () => this.refresh(staleToken, offlineFallback))
+    } finally {
+      this.refreshing = undefined
+    }
   }
 
   private async refresh(staleToken: string, offlineFallback: string): Promise<string> {

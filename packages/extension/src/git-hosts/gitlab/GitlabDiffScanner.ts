@@ -14,10 +14,10 @@ export class GitlabDiffScanner {
 
   scan(doc: Document): ChangedFile[] {
     const files: ChangedFile[] = []
-    doc.querySelectorAll<HTMLElement>(gitlabSelectors.diff.fileRoot).forEach((root) => {
+    for (const root of doc.querySelectorAll<HTMLElement>(gitlabSelectors.diff.fileRoot)) {
       const path = this.filePathOf(root)
       if (!path || !this.notations.isDiffable(path)) {
-        return
+        continue
       }
       const content = this.contentOf(root)
       files.push({
@@ -31,7 +31,7 @@ export class GitlabDiffScanner {
         reviewCommentCount: () => root.querySelectorAll(gitlabSelectors.diff.reviewNote).length,
         isLinkedFrom: (hash: string) => isLinkedInto(root, hash, [root.id]),
       })
-    })
+    }
     return files
   }
 

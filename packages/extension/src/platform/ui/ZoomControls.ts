@@ -2,6 +2,7 @@ import { Maximize, Maximize2, Minimize, Minimize2, Minus, Plus, type IconNode } 
 import { h } from '../utils/dom'
 import { lucideIcon } from '../utils/lucideIcon'
 import { ExpandDialog } from './ExpandDialog'
+import { settledOr } from '../utils/settled'
 
 export interface Zoomable {
   zoomBy(factor: number): void
@@ -222,7 +223,7 @@ export class ZoomControls {
 
   private toggleFullScreen(panel: HTMLElement): void {
     if (ZoomControls.isFullScreen(panel)) {
-      document.exitFullscreen().catch(() => {})
+      void settledOr(document.exitFullscreen(), undefined)
     } else {
       void this.enterFullScreen(panel)
     }

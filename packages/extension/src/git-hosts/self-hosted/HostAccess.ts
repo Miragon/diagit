@@ -3,6 +3,7 @@ import { originToPattern, patternToOrigin } from '../../platform/utils/origin'
 import { SettingsStore } from '../../platform/settings/SettingsStore'
 import { ScriptRegistrar } from './ScriptRegistrar'
 import { SelfHostedHostStore, type SelfHostedHost } from './SelfHostedHostStore'
+import { settledOr } from '../../platform/utils/settled'
 
 export type { SelfHostedHost }
 
@@ -106,14 +107,10 @@ export class HostAccess {
   }
 
   private async reloadSupportedTabs(origin: string): Promise<void> {
-    const tabs = await this.browserApi()
-      .tabs.query({ url: originToPattern(origin) })
-      .catch(() => [])
+    const tabs = await settledOr(this.browserApi().tabs.query({ url: originToPattern(origin) }), [])
     for (const tab of tabs) {
       if (tab.id != null && tab.url && this.hosts.isSupportedUrl(tab.url)) {
-        this.browserApi()
-          .tabs.reload(tab.id)
-          .catch(() => undefined)
+        void settledOr(this.browserApi().tabs.reload(tab.id), undefined)
       }
     }
   }

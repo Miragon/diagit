@@ -15,6 +15,7 @@ import { FetchProxy } from './FetchProxy'
 import { FetchScope } from './FetchScope'
 import { TrustedSender, type MessageSender, type SenderPage } from './TrustedSender'
 import { ViewScriptInjector } from './ViewScriptInjector'
+import { logFailure, settledOr } from '../platform/utils/settled'
 
 const ENABLE_ON_DOMAIN_TITLE = 'Enable Diagit on this domain'
 const KEEP_CHANNEL_OPEN_FOR_ASYNC_RESPONSE = true
@@ -53,9 +54,7 @@ export class BackgroundWorker {
   ) {}
 
   start(): void {
-    this.access
-      .restoreOnStartup()
-      .catch((err) => console.error('[diagit] host registration failed', err))
+    void logFailure(this.access.restoreOnStartup(), 'host registration failed')
     localWebExtAlertHtml(browser.runtime.getURL('/alert.html'))
     addPermissionToggle({ title: ENABLE_ON_DOMAIN_TITLE })
     browser.action?.onClicked.addListener((tab) => void this.onToolbarClick(tab))
@@ -67,9 +66,7 @@ export class BackgroundWorker {
       if (reason !== 'update' || this.browserReinjectsOnUpdate) {
         return
       }
-      this.restoreViewsInOpenTabs().catch((err) =>
-        console.error('[diagit] could not restore views in open tabs', err),
-      )
+      void logFailure(this.restoreViewsInOpenTabs(), 'could not restore views in open tabs')
     })
     browser.runtime.onMessage.addListener((message: BackgroundRequest, sender, sendResponse) =>
       this.handle(message, sender, sendResponse),
@@ -84,21 +81,36 @@ export class BackgroundWorker {
     if (!HANDLED_REQUESTS.has(message?.type)) {
       return false
     }
-    this.respond(message, sender).then(sendResponse, (err) => {
-      console.error('[diagit] could not answer a request from a page', err)
-      sendResponse(undefined)
-    })
+    void this.answer(message, sender, sendResponse)
     return KEEP_CHANNEL_OPEN_FOR_ASYNC_RESPONSE
   }
 
-  private respond(
+  private async answer(
+    message: BackgroundRequest,
+    sender: MessageSender,
+    sendResponse: (response: unknown) => void,
+  ): Promise<void> {
+    let response: FetchTextResponse | boolean
+    try {
+      response = await this.respond(message, sender)
+    } catch (err) {
+      console.error('[diagit] could not answer a request from a page', err)
+      sendResponse(undefined)
+      return
+    }
+    sendResponse(response)
+  }
+
+  private async respond(
     message: BackgroundRequest,
     sender: MessageSender,
   ): Promise<FetchTextResponse | boolean> {
     if (message.type === 'openOptions') {
-      return this.senders.isOwn(sender)
-        ? this.openOptionsPage().then(() => true)
-        : this.refuse(message)
+      if (!this.senders.isOwn(sender)) {
+        return this.refuse(message)
+      }
+      await this.openOptionsPage()
+      return true
     }
     const page = this.senders.pageOf(sender)
     return page ? this.serve(message, page) : this.refuse(message)
@@ -138,8 +150,8 @@ export class BackgroundWorker {
       return
     }
     const origins = [originToPattern(new URL(tab.url).origin)]
-    const allowedBeforeClick = browser.permissions.contains({ origins }).catch(() => false)
-    const requestWithinUserGesture = browser.permissions.request({ origins }).catch(() => false)
+    const allowedBeforeClick = settledOr(browser.permissions.contains({ origins }), false)
+    const requestWithinUserGesture = settledOr(browser.permissions.request({ origins }), false)
     if (await allowedBeforeClick) {
       await this.openOptionsPage()
     }

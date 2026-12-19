@@ -22,11 +22,15 @@ class FakeScripting implements ScriptingApi {
     if (this.failRegistration) {
       throw new Error('boom')
     }
-    scripts.forEach((script) => this.registered.add(script.id))
+    for (const script of scripts) {
+      this.registered.add(script.id)
+    }
   }
 
   async unregisterContentScripts({ ids }: { ids: string[] }) {
-    ids.forEach((id) => this.registered.delete(id))
+    for (const id of ids) {
+      this.registered.delete(id)
+    }
   }
 }
 

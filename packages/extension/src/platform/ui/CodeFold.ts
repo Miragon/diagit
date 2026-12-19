@@ -157,7 +157,9 @@ export class CodeFold {
     if (!this.shown) {
       this.choose(true)
     }
-    this.commentListeners.forEach((listener) => listener())
+    for (const listener of this.commentListeners) {
+      listener()
+    }
   }
 
   private apply(): void {
@@ -166,7 +168,9 @@ export class CodeFold {
     this.options.hideCode(this.hidesHostCode)
     if (this.notifiedCodeShown !== this.codeShown) {
       this.notifiedCodeShown = this.codeShown
-      this.listeners.forEach((listener) => listener())
+      for (const listener of this.listeners) {
+        listener()
+      }
     }
   }
 

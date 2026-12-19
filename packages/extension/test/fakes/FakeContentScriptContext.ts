@@ -38,7 +38,9 @@ export class FakeContentScriptContext {
   }
 
   navigate(url = 'https://github.com/'): void {
-    this.navigationListeners.forEach((listener) => listener({ newUrl: new URL(url) }))
+    for (const listener of this.navigationListeners) {
+      listener({ newUrl: new URL(url) })
+    }
   }
 
   get pendingInvalidationListeners(): number {
@@ -51,7 +53,9 @@ export class FakeContentScriptContext {
   }
 
   private notifyInvalidated(): void {
-    this.invalidationListeners.splice(0).forEach((listener) => listener())
+    for (const listener of this.invalidationListeners.splice(0)) {
+      listener()
+    }
     this.navigationListeners.length = 0
   }
 }

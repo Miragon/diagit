@@ -53,12 +53,15 @@ export class DiffController {
 
   start(): void {
     const hiddenCodeCss = this.source.hiddenCodeCss(CODE_HIDDEN_DIFF_PANEL)
-    void this.codeVisibility.start(this.page, hiddenCodeCss).then(() => {
-      if (!this.page.isInvalid) {
-        this.page.onChange(RERUN_DEBOUNCE_MS, () => void this.run())
-        void this.run()
-      }
-    })
+    void this.runOnceCodeVisibilityStarted(hiddenCodeCss)
+  }
+
+  private async runOnceCodeVisibilityStarted(hiddenCodeCss: string): Promise<void> {
+    await this.codeVisibility.start(this.page, hiddenCodeCss)
+    if (!this.page.isInvalid) {
+      this.page.onChange(RERUN_DEBOUNCE_MS, () => void this.run())
+      void this.run()
+    }
   }
 
   private async run(): Promise<void> {
@@ -109,7 +112,19 @@ export class DiffController {
       }
       block.fileRoot.querySelector(DIFF_ERROR_TAG)?.remove()
       this.mounting.add(block.fileRoot)
-      void this.mount(block, differ, pageKey).finally(() => this.mounting.delete(block.fileRoot))
+      void this.untrackWhenDone(this.mounting, block.fileRoot, this.mount(block, differ, pageKey))
+    }
+  }
+
+  private async untrackWhenDone(
+    tracking: WeakSet<Element>,
+    fileRoot: Element,
+    work: Promise<unknown>,
+  ): Promise<void> {
+    try {
+      await work
+    } finally {
+      tracking.delete(fileRoot)
     }
   }
 
@@ -133,7 +148,7 @@ export class DiffController {
         continue
       }
       this.erroring.add(file.fileRoot)
-      void this.mountError(file, err, pageKey).finally(() => this.erroring.delete(file.fileRoot))
+      void this.untrackWhenDone(this.erroring, file.fileRoot, this.mountError(file, err, pageKey))
     }
   }
 

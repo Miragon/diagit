@@ -13,11 +13,15 @@ import type { PageUrl } from './GitHost'
 
 const RELOAD_AFTER_MS = 60_000
 
+interface LoadTimes {
+  loadedAt: number | null
+  failedAt: number | null
+}
+
 interface CachedLoad<Data> {
   key: string
   promise: Promise<Data>
-  loadedAt: number | null
-  failedAt: number | null
+  times: LoadTimes
 }
 
 export class CachedDiffSource<Page extends { key: string }, Data> implements DiffSource {
@@ -69,7 +73,7 @@ export class CachedDiffSource<Page extends { key: string }, Data> implements Dif
       return []
     }
     const cached = this.cachedFor(page)
-    if (cached?.failedAt != null) {
+    if (cached?.times.failedAt != null) {
       return []
     }
     const recognizedPaths = new Set(this.page.recognizedPaths(doc))
@@ -100,27 +104,29 @@ export class CachedDiffSource<Page extends { key: string }, Data> implements Dif
     if (cached && !this.isStale(cached)) {
       return cached.promise
     }
+    const times: LoadTimes = { loadedAt: null, failedAt: null }
     const entry: CachedLoad<Data> = {
       key: page.key,
-      loadedAt: null,
-      failedAt: null,
-      promise: this.page.load(location, page).then(
-        (data) => {
-          entry.loadedAt = this.now()
-          return data
-        },
-        (err) => {
-          entry.failedAt = this.now()
-          throw err
-        },
-      ),
+      times,
+      promise: this.loadAndStamp(location, page, times),
     }
     this.cached = entry
     return entry.promise
   }
 
+  private async loadAndStamp(location: PageUrl, page: Page, times: LoadTimes): Promise<Data> {
+    try {
+      const data = await this.page.load(location, page)
+      times.loadedAt = this.now()
+      return data
+    } catch (err) {
+      times.failedAt = this.now()
+      throw err
+    }
+  }
+
   private isStale(entry: CachedLoad<Data>): boolean {
-    const settledAt = entry.failedAt ?? entry.loadedAt
+    const settledAt = entry.times.failedAt ?? entry.times.loadedAt
     return settledAt != null && this.now() - settledAt >= RELOAD_AFTER_MS
   }
 }
