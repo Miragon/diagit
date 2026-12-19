@@ -12,9 +12,9 @@ import { describe, expect, it } from 'vitest'
 const REPOSITORY_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 const SOURCES = '**/*.{ts,tsx,mts,cts,js,mjs,cjs,vue}'
 const NOT_OURS = new Set(['node_modules', '.git', '.wxt', '.output', 'dist', 'coverage', 'cache'])
-const NOT_LINTED = ['.miragon/brand-lint', 'guardrails/fixtures']
+const NOT_LINTED = ['.miragon/brand-lint', 'test/fixtures']
 const SUPPRESSION = new RegExp(['(es|ox)lint', '-(disable|enable)'].join(''))
-const FIXTURE_ROOT = join(REPOSITORY_ROOT, 'guardrails', 'fixtures', 'guards', 'suppression')
+const FIXTURE_ROOT = join(REPOSITORY_ROOT, 'test', 'fixtures', 'guards', 'suppression')
 
 function isSkipped(path: string): boolean {
   return (

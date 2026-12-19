@@ -48,7 +48,7 @@ light and dark.
 Oxlint is the only linter (`npm run lint`, `.oxlintrc.json`, `adr/0001-oxlint-as-the-only-linter.md`).
 Never add a disable comment, `@ts-ignore` or `@ts-expect-error`, and never weaken or switch off a rule
 to get green: fix the code. An exception is the user's decision and goes into `.oxlintrc.json` with
-its reason. Every rule has a fixture in `guardrails/fixtures/lint` that must break it; a new rule or
+its reason. Every rule has a fixture in `test/fixtures/lint` that must break it; a new rule or
 exception gets its fixture in the same change. Claude Code asks before it edits the lint, type,
 dependency and install configuration (`.claude/settings.json`).
 
