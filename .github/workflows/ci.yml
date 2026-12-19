@@ -26,7 +26,8 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
 
-      - name: Install npm 12
+      - name: Install npm 12 on Node 22, whose npm 10 ignores allowScripts
+        if: matrix.node-version == 22
         run: npm install -g npm@12.2.3
 
       - name: Install dependencies
@@ -94,9 +95,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-
-      - name: Install npm 12
-        run: npm install -g npm@12.2.3
 
       - name: Install dependencies
         run: npm ci
