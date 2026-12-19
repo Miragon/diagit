@@ -84,6 +84,7 @@ const REPO_HOME = `/${PR.owner}/${PR.repo}`
 const RENAMED_REPO_SEGMENT = `/${PR.owner}/renamed/`
 const REPO_SEGMENT = `/${PR.owner}/${PR.repo}/`
 const UNKNOWN_LAYOUT_REPO_SEGMENT = `/${UNKNOWN_LAYOUT_PR.owner}/${UNKNOWN_LAYOUT_PR.repo}/`
+const RENAMED_REPO_PREFIXES = ['', '/api/v3/repos'] as const
 const LATE_CODE_REPO_SEGMENT = `/${PR.owner}/late/`
 
 const MIME: Record<string, string> = {
@@ -126,6 +127,18 @@ function serveStatic(path: string, res: import('node:http').ServerResponse): boo
 /** The raw diagram bytes for a `.../raw/...` request, chosen by file extension. */
 const SAMPLE_EXTENSIONS = ['.dmn', '.owm', '.tt', '.storm', '.cm', '.vc.json', '.excalidraw']
 
+// The new path of a raw file or an API call of the renamed repository, built from fixed prefixes
+// so that a redirect never leaves the fixture server.
+function renamedRepoTarget(path: string): string | null {
+  for (const prefix of RENAMED_REPO_PREFIXES) {
+    const renamed = `${prefix}${RENAMED_REPO_SEGMENT}`
+    if (path.startsWith(renamed)) {
+      return `${prefix}${REPO_SEGMENT}${path.slice(renamed.length)}`
+    }
+  }
+  return null
+}
+
 function blobPageFor(path: string): string {
   if (path.startsWith(UNKNOWN_LAYOUT_REPO_SEGMENT)) {
     return 'blob-unknown-layout.html'
@@ -158,8 +171,9 @@ export function startFixtureServer(port: number): Promise<FixtureServer> {
     const path = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/')
 
     const isPage = path.includes('/blob/') || path.includes('/pull/')
-    if (path.includes(RENAMED_REPO_SEGMENT) && !isPage) {
-      res.writeHead(302, { location: path.replace(RENAMED_REPO_SEGMENT, REPO_SEGMENT) })
+    const renamedTarget = isPage ? null : renamedRepoTarget(path)
+    if (renamedTarget) {
+      res.writeHead(302, { location: renamedTarget })
       return res.end()
     }
 
