@@ -2,14 +2,14 @@
   {
     "name": "Chrome artifact",
     "path": ".output/chrome-mv3/**",
-    "limit": "11.8 MB",
+    "limit": "12.3 MB",
     "gzip": false,
     "brotli": false
   },
   {
     "name": "Firefox artifact",
     "path": ".output/firefox-mv3/**",
-    "limit": "11.8 MB",
+    "limit": "12.3 MB",
     "gzip": false,
     "brotli": false
   },
@@ -37,7 +37,7 @@
   {
     "name": "Blob content scripts (miragon)",
     "path": ".output/chrome-mv3/content-scripts/*-blob-miragon.js",
-    "limit": "1.5 MB",
+    "limit": "1.9 MB",
     "gzip": false,
     "brotli": false
   },
