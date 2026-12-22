@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.15.1](https://github.com/Miragon/diagit/compare/v0.15.0...v0.15.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-minor-patch group with 10 updates ([#324](https://github.com/Miragon/diagit/issues/324)) ([c5214c4](https://github.com/Miragon/diagit/commit/c5214c4cea697cbf1565d4bec6087f3e642cced8))
+* **deps:** move to the modeler suite's 2026-12-22 release ([#345](https://github.com/Miragon/diagit/issues/345)) ([0b1dcd7](https://github.com/Miragon/diagit/commit/0b1dcd7dfc18b366563cc38435168489a36eae63))
+* **e2e:** redirect the renamed repository only to fixed paths on the fixture server ([#342](https://github.com/Miragon/diagit/issues/342)) ([288be78](https://github.com/Miragon/diagit/commit/288be78b9a472f95da50b2628a975c8c8019cc78))
+
 ## [0.15.0](https://github.com/Miragon/diagit/compare/v0.14.0...v0.15.0) (2026-12-16)
 
 
