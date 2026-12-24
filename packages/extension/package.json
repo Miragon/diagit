@@ -42,8 +42,8 @@
     "bpmn-js": "18.33.1",
     "camunda-bpmn-moddle": "8.0.2",
     "camunda-transaction-boundaries": "2.0.0",
-    "dmn-js": "18.1.0",
-    "lucide": "1.89.0",
+    "dmn-js": "18.2.0",
+    "lucide": "1.94.0",
     "webext-alert": "2.0.3",
     "webext-permission-toggle": "7.1.1"
   },
@@ -62,11 +62,11 @@
     "expect-webdriverio": "8.1.0",
     "happy-dom": "21.0.4",
     "size-limit": "14.3.0",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "7.0.2",
-    "vite": "8.4.2",
+    "vite": "8.4.4",
     "vitest": "5.1.2",
-    "web-ext": "10.9.0",
+    "web-ext": "10.10.0",
     "webdriverio": "10.2.0",
     "wxt": "0.21.5"
   }
