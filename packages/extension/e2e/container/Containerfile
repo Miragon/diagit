@@ -1,4 +1,4 @@
-FROM docker.io/library/node:24-trixie
+FROM docker.io/library/node:26.15.1-trixie
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends chromium chromium-driver firefox-esr xvfb xauth fonts-liberation \
