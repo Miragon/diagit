@@ -248,7 +248,7 @@ npm run format     # prettier
 - Every surface follows the Miragon design system. Colours come from the vendored
   tokens in `packages/extension/src/platform/theme/` as `--cd-ui-*` roles, never as raw values;
   the git host only decides light or dark. CI checks this with brand-lint (job `brand`). Details
-  and the update path are in `CLAUDE.md`.
+  and the update path are in `AGENTS.md`.
 
 ## Known error: store publish fails right after a release
 

@@ -406,7 +406,7 @@
 /*
  * Two tones per side, like the diff of GitHub and GitLab: the whole line tinted, its numbers and
  * the part that changed against its paired line stronger, mixed from the status colours, in
- * light and dark. A deliberate deviation from the design system (see CLAUDE.md).
+ * light and dark. A deliberate deviation from the design system (see AGENTS.md).
  */
 .diagit-change-xml {
   --diagit-xml-added-line: var(--cd-ui-success-flaeche);
@@ -417,7 +417,7 @@
   --diagit-xml-removed-sign: var(--fg);
   --diagit-xml-number-width: calc(var(--diagit-xml-digits, 2ch) + 16px);
   border-top: 1px solid var(--border);
-  /* The code font of the host page, as in its own diff (see CLAUDE.md). */
+  /* The code font of the host page, as in its own diff (see AGENTS.md). */
   font-family: var(--gl-font-family-monospace, var(--fontStack-monospace, var(--diagit-font-mono)));
   font-size: 12px;
   line-height: 20px;
